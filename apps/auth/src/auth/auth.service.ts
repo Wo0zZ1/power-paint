@@ -22,7 +22,7 @@ export class AuthService {
 	async signIn({ email, password }: SigninData) {
 		const user = await this.accounts.findByEmail(email)
 
-		const { ok, needsRehash } = await verifyPassword(
+		const ok = await verifyPassword(
 			password,
 			user?.password ?? (await decoyHash),
 		)
@@ -31,12 +31,6 @@ export class AuthService {
 		// иначе эндпоинт превращается в перечислитель зарегистрированных адресов.
 		if (!user?.password || !ok)
 			throw new UnauthorizedException('Invalid credentials')
-
-		// Старые пароли лежат под sha256 без соли. Переписать их разом нельзя -
-		// исходного пароля нет ни у кого, кроме владельца. Поэтому хеш обновляется
-		// в тот единственный момент, когда пароль известен: при удачном входе.
-		if (needsRehash)
-			await this.accounts.updatePassword(user.id, await hashPassword(password))
 
 		return this.sessions.create(user.id)
 	}

@@ -19,9 +19,6 @@ const KEY_LENGTH = 64
 const SALT_LENGTH = 16
 const PREFIX = 'scrypt'
 
-// Хеши, созданные до перехода на scrypt: голый sha256 в hex.
-const LEGACY_PATTERN = /^[0-9a-f]{64}$/
-
 // Пароль и одноразовый код защищаются по-разному, и это намеренно.
 // Пароль живёт годами и обычно повторяется на других сайтах - ему нужны соль
 // и медленная функция. Код из письма живёт 15 минут, одноразовый и ограничен
@@ -58,26 +55,13 @@ export const hashPassword = async (password: string): Promise<string> => {
 	].join('$')
 }
 
-export interface PasswordCheck {
-	ok: boolean
-	// Пароль верен, но лежит под устаревшими параметрами - вызывающий
-	// перезаписывает его свежим хешем.
-	needsRehash: boolean
-}
-
 export const verifyPassword = async (
 	password: string,
 	stored: string,
-): Promise<PasswordCheck> => {
-	if (LEGACY_PATTERN.test(stored)) {
-		const ok = compareHash(password, stored)
-
-		return { ok, needsRehash: ok }
-	}
-
+): Promise<boolean> => {
 	const [prefix, n, r, p, salt, key] = stored.split('$')
 
-	if (prefix !== PREFIX) return { ok: false, needsRehash: false }
+	if (prefix !== PREFIX) return false
 
 	const expected = Buffer.from(key, 'base64')
 
@@ -88,11 +72,5 @@ export const verifyPassword = async (
 		{ N: Number(n), r: Number(r), p: Number(p), maxmem: MAX_MEM },
 	)
 
-	const ok =
-		actual.length === expected.length && timingSafeEqual(actual, expected)
-
-	const outdated =
-		Number(n) !== PARAMS.N || Number(r) !== PARAMS.r || Number(p) !== PARAMS.p
-
-	return { ok, needsRehash: ok && outdated }
+	return actual.length === expected.length && timingSafeEqual(actual, expected)
 }

@@ -70,9 +70,9 @@ async function main() {
 	const user1 = await createUser({
 		name: 'Admin',
 		email: 'admin@mail.ru',
-		// sha256 пароля admin - старый формат: вход этим пользователем проверяет
-		// ленивое перехеширование в scrypt.
-		password: '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918',
+		// scrypt пароля admin
+		password:
+			'scrypt$65536$8$2$MUy+SaEfrcriejV1mBR8Fw==$Y298r2UlrpcwbLXg3bLvT6KDq4t9inJcozmIuzmSsj58kPbU3UlmHzfHc8gPyVNLHXczf+q5eCHbq8gMyj7Q5Q==',
 		locale: Locale.ru,
 		preferredColor: '#6128a5',
 	})
