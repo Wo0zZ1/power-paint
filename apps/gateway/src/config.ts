@@ -8,6 +8,9 @@ const envSchema = z.object({
 	USERS_SERVICE_URL: z.string().min(1),
 	BOARDS_SERVICE_URL: z.string().min(1),
 	COLLAB_SERVICE_URL: z.string().min(1),
+	COLLAB_REPLICA_URLS: z.string().default('').transform(value =>
+		value.split(',').map(item => item.trim()).filter(Boolean),
+	).pipe(z.array(z.url({ protocol: /^https?$/ }))),
 	WEB_SERVICE_URL: z.string().min(1),
 	SESSION_COOKIE_NAME: z.string().default('authjs.session-token'),
 	SESSION_CACHE_TTL_SEC: z.coerce.number().default(60),

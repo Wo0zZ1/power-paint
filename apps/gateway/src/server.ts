@@ -53,6 +53,7 @@ app.use(proxyTo(CONFIG.BOARDS_SERVICE_URL, ['/api/boards/**', '/api/workspaces/*
 // можно смотреть и править без входа, права на документ решает collab.
 const collab = createCollabProxy({
 	target: CONFIG.COLLAB_SERVICE_URL,
+	replicas: CONFIG.COLLAB_REPLICA_URLS,
 	identify: identifyUpgrade,
 })
 

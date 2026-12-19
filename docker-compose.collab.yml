@@ -1,0 +1,8 @@
+services:
+  collab-secondary:
+    extends:
+      file: docker-compose.yml
+      service: collab
+  gateway:
+    environment:
+      COLLAB_REPLICA_URLS: http://collab:3005,http://collab-secondary:3005

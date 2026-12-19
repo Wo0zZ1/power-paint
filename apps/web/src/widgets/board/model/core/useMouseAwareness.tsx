@@ -1,40 +1,42 @@
 import type { PointerEvent, TouchEvent } from "react";
-import { useCallback } from "react";
-
-import { useThrottledCallback } from "@/shared/lib/hooks";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { screenToCanvas } from "../lib";
 
+import { createCursorSender } from "./cursorSender";
 import { useBoardStore } from "./useBoardStore";
 
-const updateCursor = (screenX: number, screenY: number) => {
-  const { viewport } = useBoardStore.getState();
-  const [canvasX, canvasY] = screenToCanvas(screenX, screenY, viewport);
-
-  useBoardStore.getState().provider?.setAwarenessField("cursor", {
-    x: canvasX,
-    y: canvasY,
-  });
-};
-
-const hideCursor = () => {
-  useBoardStore.getState().provider?.setAwarenessField("cursor", null);
-};
-
 export const useMouseAwareness = () => {
-  const throttledUpdate = useThrottledCallback(
-    (clientX: number, clientY: number, rectLeft: number, rectTop: number) => {
-      updateCursor(clientX - rectLeft, clientY - rectTop);
+  const provider = useBoardStore((s) => s.provider);
+  const sender = useMemo(
+    () => createCursorSender((point: { x: number; y: number }) => {
+      provider?.setAwarenessField("cursor", point);
+    }),
+    [provider],
+  );
+  useEffect(() => sender.cancel, [sender]);
+
+  const hideCursor = useCallback(() => {
+    sender.cancel();
+    provider?.setAwarenessField("cursor", null);
+  }, [provider, sender]);
+
+  const move = useCallback(
+    (x: number, y: number, rect: DOMRect) => {
+      const { viewport } = useBoardStore.getState();
+      const [cx, cy] = screenToCanvas(x - rect.left, y - rect.top, viewport);
+      sender.move({ x: cx, y: cy });
     },
+    [sender],
   );
 
   const handlePointerMove = useCallback(
     (e: PointerEvent<HTMLDivElement>) => {
       if (e.pointerType === "touch") return;
       const rect = e.currentTarget.getBoundingClientRect();
-      throttledUpdate(e.clientX, e.clientY, rect.left, rect.top);
+      move(e.clientX, e.clientY, rect);
     },
-    [throttledUpdate],
+    [move],
   );
 
   const handleTouchMove = useCallback(
@@ -48,14 +50,10 @@ export const useMouseAwareness = () => {
       if (!touch) return;
 
       const rect = e.currentTarget.getBoundingClientRect();
-      throttledUpdate(touch.clientX, touch.clientY, rect.left, rect.top);
+      move(touch.clientX, touch.clientY, rect);
     },
-    [throttledUpdate],
+    [move, hideCursor],
   );
 
-  const handlePointerLeave = useCallback(() => {
-    hideCursor();
-  }, []);
-
-  return { handleTouchMove, handlePointerMove, handlePointerLeave };
+  return { handleTouchMove, handlePointerMove, handlePointerLeave: hideCursor };
 };

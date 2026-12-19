@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 
 import express from 'express'
 
-import { createCollabProxy } from './collabProxy'
+import { createCollabProxy, selectReplica } from './collabProxy'
 import { USER_ID_HEADER } from './identity.middleware'
 
 const listen = async (server: Server) => {
@@ -27,9 +27,10 @@ const startCollab = async () => {
 	return { identities, port: await listen(server), server }
 }
 
-const startGateway = async (collabPort: number) => {
+const startGateway = async (collabPort: number, replicas?: string[]) => {
 	const collab = createCollabProxy({
 		target: `http://127.0.0.1:${collabPort}`,
+		replicas,
 		// Настоящая проверка сессии - сетевой запрос, и личность появляется не сразу.
 		identify: async request => {
 			await new Promise(resolve => setTimeout(resolve, INTROSPECT_DELAY_MS))
@@ -53,11 +54,11 @@ const UPGRADE_WAIT_MS = 1000
 const INTROSPECT_DELAY_MS = 20
 
 // Ответа на апгрейд может не быть вовсе - тогда ждём недолго и смотрим, что дошло до collab.
-const upgrade = (port: number) =>
+const upgrade = (port: number, path = '/collab') =>
 	new Promise<void>(resolve => {
 		const request = httpRequest({
 			port,
-			path: '/collab',
+			path,
 			headers: { Connection: 'Upgrade', Upgrade: 'websocket' },
 		})
 		const done = () => {
@@ -92,4 +93,38 @@ describe('collabProxy', () => {
 
 		expect(collab.identities).toEqual(['user-1'])
 	})
+})
+
+describe('selectReplica', () => {
+	const replicas = ['http://collab:3005', 'http://collab-secondary:3005']
+	const fallback = 'http://legacy'
+	test('Все соавторы попадают на одну реплику независимо от порядка параметров', () => {
+		const routes = new Set()
+		for (let i = 0; i < 67; i++) {
+			const first = selectReplica('/collab/?board=' + i + '&client=1', fallback, replicas)
+			expect(selectReplica('/collab/?client=2&board=' + i, fallback, replicas)).toBe(first)
+			routes.add(first)
+		}
+		expect(routes).toEqual(new Set(replicas))
+	})
+
+	test('Поддерживает старые клиенты и одну реплику', () => {
+		expect(selectReplica('/collab/', fallback, replicas)).toBe(fallback)
+		expect(selectReplica('/collab/?board=x', fallback, [])).toBe(fallback)
+	})
+})
+
+test('Шлюз использует параметр доски из URL браузера и сохраняет личность клиента', async () => {
+	const fallback = await startCollab()
+	const chosen = await startCollab()
+	const gateway = await startGateway(fallback.port, ['http://127.0.0.1:' + chosen.port])
+	try {
+		await upgrade(gateway.port, '/collab?board=802faf09-a5b0-4569-b285-77e5b2a0577a')
+		expect(chosen.identities).toEqual(['user-1'])
+		expect(fallback.identities).toEqual([])
+	} finally {
+		stop(gateway.server)
+		stop(chosen.server)
+		stop(fallback.server)
+	}
 })
