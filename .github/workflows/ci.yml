@@ -91,6 +91,7 @@ jobs:
           yarn gateway build
           yarn collab build
           yarn migrator build
+          yarn notebooks build
 
       - name: Сборка фронтенда
         run: yarn web build
