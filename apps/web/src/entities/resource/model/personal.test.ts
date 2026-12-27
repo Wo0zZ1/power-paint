@@ -1,6 +1,7 @@
-import { favoriteActions } from "./personal";
 import { preferences } from "@/widgets/account-settings/model/preferences";
 import { shortcut } from "@/widgets/dashboard/model/shortcut";
+
+import { favoriteActions } from "./personal";
 
 test("Доска и тетрадь с одним идентификатором сохраняются независимо", () => {
   const saved = [

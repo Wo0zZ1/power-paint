@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Button, Textarea } from "@/shared/ui";
+
 import { insertMention, mentionAt } from "../../model/comments/mention";
 
 type Participant = { id: string; name: string };

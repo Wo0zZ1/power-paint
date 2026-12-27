@@ -2,8 +2,10 @@
 import { useTranslations } from "next-intl";
 
 import { DropdownMenuItem } from "@/shared/ui";
+
 import type { LibraryRef } from "@/entities/resource/model/library";
 import { favoriteActions } from "@/entities/resource/model/personal";
+
 import { useFavorites } from "./useFavorites";
 
 export function FavoriteMenu({

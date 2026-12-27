@@ -3,7 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { Button, Switch, Label } from "@/shared/ui";
+
 import { preferences, type Preferences } from "../model/preferences";
+
 import { SettingsSection } from "./SettingsSection";
 
 export function NotificationSettings({ actor }: { actor: string }) {

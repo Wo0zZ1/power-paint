@@ -2,8 +2,8 @@
 import { useTranslations } from "next-intl";
 
 import type { ResourceFilters } from "@/shared/api/dashboard/resourceQuery";
-import { useSession } from "@/shared/session";
 import { useResourceSearch } from "@/shared/lib/hooks/useResourceSearch";
+import { useSession } from "@/shared/session";
 
 import { visibleSections, type View } from "../model/sections";
 

@@ -4,12 +4,9 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { useSession } from "@/shared/session";
-import { MaterialDialog } from "@/features/material-actions/MaterialDialog";
-import { FavoriteMenu } from "@/features/personal-library/FavoriteMenu";
-import { useDuplicateResource } from "@/features/duplicate-resource/useDuplicateResource";
 import { ROUTES } from "@/shared/config";
 import { AccessRole } from "@/shared/constants";
+import { useSession } from "@/shared/session";
 import {
   Card,
   DropdownMenu,
@@ -27,11 +24,15 @@ import { ChangeBoardAccessModal } from "@/features/change-board-access";
 import { ChangeWorkspaceAccessModal } from "@/features/change-workspace-access";
 import { DeleteBoardModal } from "@/features/delete-board";
 import { DeleteWorkspaceModal } from "@/features/delete-workspace";
+import { useDuplicateResource } from "@/features/duplicate-resource/useDuplicateResource";
 import { NotebookActionDialog } from "@/features/manage-notebook/NotebookActionDialog";
+import { MaterialDialog } from "@/features/material-actions/MaterialDialog";
+import { FavoriteMenu } from "@/features/personal-library/FavoriteMenu";
 import { RenameBoardModal } from "@/features/rename-board";
 import { RenameWorkspaceModal } from "@/features/rename-workspace";
 
 import type { SectionItem } from "../model/sections";
+
 import { NotebookPreview } from "./NotebookPreview";
 
 type Action = "rename" | "share" | "delete";
