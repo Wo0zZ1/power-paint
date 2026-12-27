@@ -2,6 +2,10 @@ jest.mock("next-intl", () => ({
   useTranslations: () => (key: string) => `#${key}`,
 }));
 
+jest.mock("./BlockActions", () => ({
+  BlockActions: () => null,
+}));
+
 jest.mock(
   "@/features/upload-notebook-file/model/useUploadNotebookFile",
   () => ({

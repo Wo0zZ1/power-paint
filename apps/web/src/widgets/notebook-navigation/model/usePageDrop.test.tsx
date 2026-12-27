@@ -115,11 +115,12 @@ describe("usePageDrop", () => {
     expect(mockUpdateOne.mock.calls[0][0]).toEqual({
       pageId: "B",
       data: expect.objectContaining({
-        title: "Page B",
         parentId: "A",
         expectedRevision: 3,
+        operationId: expect.any(String),
       }),
     });
+    expect(mockUpdateOne.mock.calls[0][0].data).not.toHaveProperty("title");
     expect(mockReorder).toHaveBeenCalledTimes(1);
     const reorderPages = mockReorder.mock.calls[0][0].data.pages;
     const moved = reorderPages.find((p: { id: string }) => p.id === "B");
