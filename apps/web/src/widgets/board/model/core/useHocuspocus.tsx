@@ -30,8 +30,10 @@ export const useHocuspocus = ({
   useEffect(() => {
     useBoardStore.setState({ connectionStatus: WebSocketStatus.Connecting });
 
+    const url = new URL(process.env.NEXT_PUBLIC_WS_URL!, window.location.href);
+    url.searchParams.set("board", boardId);
     const provider = new HocuspocusProvider({
-      url: process.env.NEXT_PUBLIC_WS_URL!,
+      url: url.toString(),
       name: boardId,
       onStatus: ({ status }: { status: WebSocketStatus }) => {
         useBoardStore.setState({ connectionStatus: status });

@@ -2,6 +2,7 @@ import { Redis } from "@hocuspocus/extension-redis";
 import { Server } from "@hocuspocus/server";
 import RedisClient from "ioredis";
 
+import { IDLE_SAVE_MS, MAX_SAVE_MS, staggerSaves } from "./extensions/staggerSaves";
 import { CONFIG } from "./config";
 import { onDocumentRequest } from "./documents/state";
 import { onAuthenticate } from "./extensions/auth";
@@ -36,6 +37,7 @@ export const hocuspocus = new Server(
     name: "power-paint",
 
     extensions: [
+      staggerSaves(),
       postgresDatabase,
       // Клиент строится из полного адреса: из хоста и порта пропали бы пароль
       // и номер базы, и синхронизация молча не работала бы там, где они есть.
@@ -47,7 +49,8 @@ export const hocuspocus = new Server(
     beforeHandleMessage: authorizeNotebookMessage,
     onRequest: onDocumentRequest,
 
-    debounce: 1000,
+    debounce: IDLE_SAVE_MS,
+    maxDebounce: MAX_SAVE_MS,
 
     async onConnect({ documentName }) {
       console.log(`[connect]\troom: ${documentName}`);

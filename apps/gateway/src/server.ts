@@ -54,6 +54,7 @@ app.use(proxyTo(CONFIG.NOTEBOOKS_SERVICE_URL, ['/api/notebooks/**', '/api/notebo
 // можно смотреть и править без входа, права на документ решает collab.
 const collab = createCollabProxy({
 	target: CONFIG.COLLAB_SERVICE_URL,
+	replicas: CONFIG.COLLAB_REPLICA_URLS,
 	identify: identifyUpgrade,
 })
 
