@@ -1,6 +1,5 @@
 "use client";
 
-import { LucideFolder } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
@@ -12,6 +11,7 @@ import {
   Input,
   Button,
   Dialog,
+  Label,
   FieldGroup,
   DialogClose,
   DialogTitle,
@@ -20,11 +20,6 @@ import {
   DialogContent,
   DialogDescription,
   Spinner,
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  EmptyDescription,
 } from "@/shared/ui";
 
 import type { WorkspaceWithAccess } from "@/entities/workspace";
@@ -63,7 +58,7 @@ export function DeleteWorkspaceModal({
 
       setIsMutating(true);
 
-      deleteWorkspaceMutation.mutateAsync(_workspace.workspace.id, {
+      deleteWorkspaceMutation.mutate(_workspace.workspace.id, {
         onSuccess: () => onOpenChange(false),
         onSettled: () => setIsMutating(false),
       });
@@ -77,39 +72,51 @@ export function DeleteWorkspaceModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn("sm:max-w-lg w-full", className)}>
-        <form className="flex flex-col gap-4" onSubmit={handleDeleteWorkspace}>
-          <DialogHeader>
-            <DialogTitle>{t("workspace.delete.title")}</DialogTitle>
-            <DialogDescription>
+      <DialogContent
+        className={cn(
+          "max-h-[90dvh] gap-3 overflow-y-auto sm:max-w-md",
+          className,
+        )}
+      >
+        <form className="flex flex-col gap-3" onSubmit={handleDeleteWorkspace}>
+          <DialogHeader className="gap-1">
+            <DialogTitle className="font-semibold leading-5">
+              {t("workspace.delete.title")}
+            </DialogTitle>
+            <DialogDescription className="text-sm leading-5">
               {t("workspace.delete.description")}
             </DialogDescription>
           </DialogHeader>
 
-          <FieldGroup className="flex-1 gap-4 justify-end">
-            <Empty className="py-1.5">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <LucideFolder />
-                </EmptyMedia>
-                <EmptyTitle className="uppercase font-bold text-destructive">
-                  {t("workspace.delete.warning")}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {t("workspace.delete.warningDescription")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+          <FieldGroup className="gap-3">
+            <div className="space-y-1">
+              <p className="font-medium leading-5 text-destructive">
+                {t("workspace.delete.warning")}
+              </p>
+              <p className="leading-5 text-muted-foreground">
+                {t("workspace.delete.warningDescription")}
+              </p>
+            </div>
 
-            <Field className="gap-2">
-              <label
-                className="font-medium cursor-text"
+            {deleteWorkspaceMutation.isError && (
+              <p role="alert" className="text-sm leading-5 text-destructive">
+                {t(
+                  deleteWorkspaceMutation.error.message ===
+                    "WORKSPACE_TRASH_CONFLICT"
+                    ? "materials.workspaceBlocked"
+                    : "materials.error",
+                )}
+              </p>
+            )}
+            <Field className="gap-1.5">
+              <Label
+                className="cursor-text text-sm font-medium leading-5"
                 htmlFor="workspace-name"
               >
                 {t("workspace.delete.inputLabel", {
                   workspaceName: workspace.name,
                 })}
-              </label>
+              </Label>
               <Input
                 id="workspace-name"
                 name="workspace-name"
@@ -121,7 +128,7 @@ export function DeleteWorkspaceModal({
             </Field>
           </FieldGroup>
 
-          <DialogFooter>
+          <DialogFooter className="p-3">
             <DialogClose asChild>
               <Button variant="outline">{t("cancel")}</Button>
             </DialogClose>

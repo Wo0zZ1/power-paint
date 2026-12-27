@@ -14,7 +14,6 @@ export interface PublicUser {
   id: string;
   name: string;
   image: string | null;
-  email: string;
   preferredColor: string;
   created_at: Date;
 }
@@ -24,6 +23,7 @@ export type UserWithRole = { user: PublicUser; role: MemberRole };
 // Профиль из users плюс роль из auth - две части, которые клиент склеивает сам,
 // потому что принадлежат разным сервисам.
 export interface SessionUser extends PublicUser {
+  email: string;
   role: Role;
 }
 
@@ -35,6 +35,7 @@ export interface Identity {
 
 // Свой профиль: к публичным полям добавлено то, что видит только владелец.
 export interface OwnProfile extends PublicUser {
+  email: string;
   phone: string | null;
   locale: Locale;
 }

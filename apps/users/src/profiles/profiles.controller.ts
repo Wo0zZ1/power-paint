@@ -49,8 +49,6 @@ export class ProfilesController {
 
 		if (!query) throw new BadRequestException('Either ids or query is required')
 
-		// Поиск - только для вошедших: в выдаче есть email. Пачка по ids открыта,
-		// потому что её зовёт boards без личности, а id не перебрать.
 		if (!actorId) throw new UnauthorizedException()
 
 		if (limit < 1) throw new BadRequestException('limit must be positive')

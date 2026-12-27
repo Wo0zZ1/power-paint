@@ -15,7 +15,7 @@ const f = createUploadthing();
 //   return verification;
 // };
 
-export const ourFileRouter = {
+export const myFileRouter = {
   canvasImageUploader: f({
     image: {
       maxFileSize: "4MB",
@@ -45,6 +45,6 @@ export const ourFileRouter = {
     }),
 } satisfies FileRouter;
 
-export type OurFileRouter = typeof ourFileRouter;
+export type MyFileRouter = typeof myFileRouter;
 
-export const { useUploadThing } = generateReactHelpers<OurFileRouter>();
+export const { useUploadThing } = generateReactHelpers<MyFileRouter>();

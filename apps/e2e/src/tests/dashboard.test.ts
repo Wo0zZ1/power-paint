@@ -9,7 +9,8 @@ function generateRandomWorkspaceName() {
 async function createWorkspace(page: Page, name: string) {
 	await page.goto('/dashboard')
 
-	await page.getByRole('button', { name: 'Create' }).first().click()
+	await page.getByRole('button', { name: 'Create', exact: true }).click()
+	await page.getByRole('menuitem', { name: 'Workspace', exact: true }).click()
 
 	await page.getByRole('textbox', { name: 'Workspace Name' }).click()
 	await page.getByRole('textbox', { name: 'Workspace Name' }).fill(name)
@@ -21,7 +22,7 @@ async function createWorkspace(page: Page, name: string) {
 }
 
 async function getWorkspaceCardByName(page: Page, name: string) {
-	return page.getByRole('article').filter({ has: page.getByText(name, { exact: true }) })
+	return page.getByRole('region', { name: 'Workspaces', exact: true }).getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
 }
 
 function generateRandomBoardName() {
@@ -31,7 +32,8 @@ function generateRandomBoardName() {
 async function createBoard(page: Page, name: string) {
 	await page.goto('/dashboard')
 
-	await page.getByRole('button', { name: 'Create' }).nth(1).click()
+	await page.getByRole('button', { name: 'Create', exact: true }).click()
+	await page.getByRole('menuitem', { name: 'Board', exact: true }).click()
 
 	await page.getByRole('textbox', { name: 'Board Name' }).click()
 	await page.getByRole('textbox', { name: 'Board Name' }).fill(name)
@@ -42,7 +44,17 @@ async function createBoard(page: Page, name: string) {
 }
 
 async function getBoardCardByName(page: Page, name: string) {
-	return page.getByRole('article').filter({ has: page.getByText(name, { exact: true }) })
+	return page.getByRole('region', { name: 'Boards', exact: true }).getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+}
+
+async function searchPublicUserByEmail(page: Page, email: string) {
+	const response = await page.request.get(`/api/users?query=${encodeURIComponent(email)}`)
+	expect(response.ok()).toBe(true)
+	const users: { id: string; name: string }[] = await response.json()
+	const user = users.find(candidate => Boolean(candidate.name))
+	if (!user) throw new Error('Expected user in search response')
+	expect(user).not.toHaveProperty('email')
+	return user
 }
 
 describe('Dashboard tests', () => {
@@ -65,10 +77,10 @@ describe('Dashboard tests', () => {
 		const workspaceCard = await getWorkspaceCardByName(page, workspaceName)
 
 		await workspaceCard
-			.getByRole('button', { name: 'Workspace Settings' })
+			.getByRole('button', { name: `Actions for ${workspaceName}` })
 			.first()
 			.click()
-		await expect(page.getByRole('menu', { name: 'Workspace Settings' })).toBeVisible()
+		await expect(page.getByRole('menu', { name: `Actions for ${workspaceName}` })).toBeVisible()
 
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
@@ -87,7 +99,7 @@ describe('Dashboard tests', () => {
 		await page.getByRole('button', { name: 'Confirm' }).click()
 
 		await expect(page.getByRole('dialog', { name: 'Delete Workspace' })).not.toBeVisible()
-		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 		await expect(workspaceCard).not.toBeVisible()
 	})
 
@@ -101,10 +113,10 @@ describe('Dashboard tests', () => {
 		const workspaceCard = await getWorkspaceCardByName(page, workspaceName1)
 
 		await workspaceCard
-			.getByRole('button', { name: 'Workspace Settings' })
+			.getByRole('button', { name: `Actions for ${workspaceName1}` })
 			.first()
 			.click()
-		await expect(page.getByRole('menu', { name: 'Workspace Settings' })).toBeVisible()
+		await expect(page.getByRole('menu', { name: `Actions for ${workspaceName1}` })).toBeVisible()
 
 		await page.getByRole('menuitem', { name: 'Rename' }).click()
 
@@ -121,7 +133,7 @@ describe('Dashboard tests', () => {
 		await page.getByRole('button', { name: 'Rename' }).click()
 
 		await expect(dialog).not.toBeVisible()
-		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 		await expect(workspaceCard).not.toBeVisible()
 
 		const newWorkspaceCard = await getWorkspaceCardByName(page, workspaceName2)
@@ -137,12 +149,12 @@ describe('Dashboard tests', () => {
 		const workspaceCard = await getWorkspaceCardByName(page, workspaceName)
 
 		await workspaceCard
-			.getByRole('button', { name: 'Workspace Settings' })
+			.getByRole('button', { name: `Actions for ${workspaceName}` })
 			.first()
 			.click()
-		await expect(page.getByRole('menu', { name: 'Workspace Settings' })).toBeVisible()
+		await expect(page.getByRole('menu', { name: `Actions for ${workspaceName}` })).toBeVisible()
 
-		await page.getByRole('menuitem', { name: 'Share' }).click()
+		await page.getByRole('menuitem', { name: 'Access' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Share workspace' })
 		await expect(dialog).toBeVisible()
@@ -170,12 +182,15 @@ describe('Dashboard tests', () => {
 
 		await expect(page.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled()
 
-		await page.getByRole('combobox', { name: 'Add team members by username' }).click()
+		await page.getByRole('combobox', { name: 'Add team members by username' }).fill('alexey@example.com')
 
 		const listbox = page.getByRole('listbox')
 		await expect(listbox).toBeVisible()
 
-		const user = await listbox.getByRole('option').nth(1)
+		const profile = await searchPublicUserByEmail(page, 'alexey@example.com')
+		const user = listbox.getByRole('option').filter({ hasText: profile.name })
+		await expect(user).toBeVisible()
+		await expect(user).not.toContainText('@')
 		const userName = await user.textContent()
 		expect(userName).not.toBeNull()
 		await user.click()
@@ -214,8 +229,8 @@ describe('Dashboard tests', () => {
 
 		const boardCard = await getBoardCardByName(page, boardName)
 
-		await boardCard.getByRole('button', { name: 'Board Settings' }).first().click()
-		await expect(page.getByRole('menu', { name: 'Board Settings' })).toBeVisible()
+		await boardCard.getByRole('button', { name: `Actions for ${boardName}` }).first().click()
+		await expect(page.getByRole('menu', { name: `Actions for ${boardName}` })).toBeVisible()
 
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
@@ -232,7 +247,7 @@ describe('Dashboard tests', () => {
 		await page.getByRole('button', { name: 'Confirm' }).click()
 
 		await expect(page.getByRole('dialog', { name: 'Delete Board' })).not.toBeVisible()
-		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 		await expect(boardCard).not.toBeVisible()
 	})
 
@@ -245,8 +260,8 @@ describe('Dashboard tests', () => {
 
 		const boardCard = await getBoardCardByName(page, boardName1)
 
-		await boardCard.getByRole('button', { name: 'Board Settings' }).first().click()
-		await expect(page.getByRole('menu', { name: 'Board Settings' })).toBeVisible()
+		await boardCard.getByRole('button', { name: `Actions for ${boardName1}` }).first().click()
+		await expect(page.getByRole('menu', { name: `Actions for ${boardName1}` })).toBeVisible()
 
 		await page.getByRole('menuitem', { name: 'Rename' }).click()
 
@@ -263,7 +278,7 @@ describe('Dashboard tests', () => {
 		await page.getByRole('button', { name: 'Rename' }).click()
 
 		await expect(dialog).not.toBeVisible()
-		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 		await expect(boardCard).not.toBeVisible()
 
 		const newBoardCard = await getBoardCardByName(page, boardName2)
@@ -278,10 +293,10 @@ describe('Dashboard tests', () => {
 
 		const boardCard = await getBoardCardByName(page, boardName)
 
-		await boardCard.getByRole('button', { name: 'Board Settings' }).first().click()
-		await expect(page.getByRole('menu', { name: 'Board Settings' })).toBeVisible()
+		await boardCard.getByRole('button', { name: `Actions for ${boardName}` }).first().click()
+		await expect(page.getByRole('menu', { name: `Actions for ${boardName}` })).toBeVisible()
 
-		await page.getByRole('menuitem', { name: 'Share' }).click()
+		await page.getByRole('menuitem', { name: 'Access' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Share board' })
 		await expect(dialog).toBeVisible()
@@ -305,12 +320,15 @@ describe('Dashboard tests', () => {
 
 		await expect(page.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled()
 
-		await page.getByRole('combobox', { name: 'Add team members by username' }).click()
+		await page.getByRole('combobox', { name: 'Add team members by username' }).fill('alexey@example.com')
 
 		const listbox = page.getByRole('listbox')
 		await expect(listbox).toBeVisible()
 
-		const user = await listbox.getByRole('option').nth(1)
+		const profile = await searchPublicUserByEmail(page, 'alexey@example.com')
+		const user = listbox.getByRole('option').filter({ hasText: profile.name })
+		await expect(user).toBeVisible()
+		await expect(user).not.toContainText('@')
 		const userName = await user.textContent()
 		expect(userName).not.toBeNull()
 		await user.click()

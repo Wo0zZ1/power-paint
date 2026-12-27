@@ -156,7 +156,11 @@ export function KonvaBoard({
           {/* Bottom Right */}
           <div className="absolute bottom-0 right-0">
             <div className="flex flex-col justfy-end gap-2">
-              <BoardPreferences className="pointer-events-auto" />
+              <BoardPreferences
+                boardId={boardId}
+                background={activeColor}
+                className="pointer-events-auto"
+              />
               <HelpButton className="pointer-events-auto" />
             </div>
           </div>

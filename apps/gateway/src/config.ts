@@ -7,6 +7,7 @@ const envSchema = z.object({
 	AUTH_SERVICE_URL: z.string().min(1),
 	USERS_SERVICE_URL: z.string().min(1),
 	BOARDS_SERVICE_URL: z.string().min(1),
+	NOTEBOOKS_SERVICE_URL: z.string().min(1).default('http://localhost:3006'),
 	COLLAB_SERVICE_URL: z.string().min(1),
 	WEB_SERVICE_URL: z.string().min(1),
 	SESSION_COOKIE_NAME: z.string().default('authjs.session-token'),

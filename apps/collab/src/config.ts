@@ -5,6 +5,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
   BOARDS_SERVICE_URL: z.string().min(1),
+  NOTEBOOKS_SERVICE_URL: z.string().min(1).default("http://localhost:3006"),
+  COLLAB_INTERNAL_TOKEN: z.preprocess((value) => value || undefined, z.string().min(32).optional()),
   PORT: z.coerce.number().default(3005),
   ACCESS_CHECK_TIMEOUT_MS: z.coerce.number().default(3000),
   // Схема collab принадлежит этому сервису, поэтому таблица квалифицирована ею.

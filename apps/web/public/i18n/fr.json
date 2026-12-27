@@ -1,0 +1,805 @@
+{
+  "notebookPdf": {
+    "page": "Page en PDF",
+    "notebook": "Carnet en PDF",
+    "offline": "Connectez-vous à Internet pour exporter un PDF.",
+    "failed": "Impossible de télécharger le PDF. Veuillez réessayer.",
+    "limit": "Un PDF peut contenir jusqu'à 100 pages et 32 Mio de contenu. Exportez les pages séparément."
+  },
+  "loading": "Chargement",
+  "cancel": "Annuler",
+  "error": "Erreur",
+  "go_back": "Retour",
+  "open": "Ouvrir",
+  "view": "Voir",
+  "view_all": "Tout voir",
+  "create": "Créer",
+  "creating": "Création",
+  "update": "Mettre à jour",
+  "updating": "Mise à jour",
+  "save": "Enregistrer",
+  "saving": "Enregistrement",
+  "save_changes": "Enregistrer les modifications",
+  "saving_changes": "Enregistrement des modifications",
+  "rename": "Renommer",
+  "renaming": "Renommage",
+  "delete": "Supprimer",
+  "deleting": "Suppression",
+  "confirm": "Confirmer",
+  "confirmation": "Confirmation",
+  "continue": "Continuer",
+  "copy": "Copier",
+  "copied": "Copié",
+  "or": "ou",
+  "direct_link": "Lien direct",
+  "errors": {
+    "unknown_error": "Une erreur est survenue. Veuillez réessayer.",
+    "invalid_data": "Veuillez remplir correctement tous les champs obligatoires.",
+    "invalid_credentials": "E-mail ou mot de passe incorrect. Veuillez réessayer.",
+    "invalid_email": "Veuillez saisir une adresse e-mail valide.",
+    "unknown_user": "Cet utilisateur n'existe pas.",
+    "unavailable": {
+      "title": "Service temporairement indisponible",
+      "description": "Votre session est en sécurité. Veuillez réessayer dans un instant.",
+      "retry": "Réessayer"
+    }
+  },
+  "auth": {
+    "signin_title": "Connectez-vous pour continuer",
+    "signin_description": "Utilisez votre e-mail ou un autre service pour continuer",
+    "signup_title": "Créer un compte",
+    "signup_description": "Remplissez les informations ci-dessous pour créer un nouveau compte",
+    "forgot_title": "Réinitialiser votre mot de passe",
+    "forgot_description": "Saisissez votre e-mail pour recevoir un code de vérification.",
+    "forgot_notice": "Si l'e-mail est correct, vous recevrez bientôt un code de réinitialisation.",
+    "verify_title": "Vérifiez votre connexion",
+    "verify_description": "Saisissez le code de vérification envoyé à votre adresse e-mail.",
+    "reset_title": "Définir un nouveau mot de passe",
+    "reset_description": "Choisissez un nouveau mot de passe pour sécuriser votre compte.",
+    "reset_success": "Mot de passe mis à jour. Les sessions ont été réinitialisées. Vous pouvez maintenant vous connecter.",
+    "fields": {
+      "first_name": {
+        "label": "Prénom",
+        "placeholder": "Saisissez votre prénom"
+      },
+      "last_name": {
+        "label": "Nom",
+        "placeholder": "Saisissez votre nom"
+      },
+      "email": {
+        "label": "E-mail",
+        "placeholder": "Saisissez votre e-mail"
+      },
+      "password": {
+        "label": "Mot de passe",
+        "placeholder": "Saisissez votre mot de passe"
+      },
+      "confirm_password": {
+        "label": "Confirmer le mot de passe",
+        "placeholder": "Saisissez à nouveau votre mot de passe"
+      },
+      "phone": {
+        "label": "Numéro de téléphone",
+        "placeholder": "Saisissez votre numéro de téléphone"
+      },
+      "preferred_color": {
+        "label": "Couleur préférée",
+        "description": "Elle servira à mettre en valeur vos contributions",
+        "option": "Couleur {color}"
+      },
+      "image": {
+        "label": "Image de profil",
+        "placeholder": "Glissez-déposez votre image de profil ici",
+        "uploading": "Téléversement...",
+        "empty": "Glissez-déposez ou cliquez pour téléverser",
+        "preview": "Aperçu",
+        "remove": "Supprimer l'image"
+      },
+      "email_code": {
+        "label": "Code de vérification",
+        "placeholder": "Saisissez le code reçu par e-mail"
+      }
+    },
+    "accept_terms": "J'accepte les conditions générales",
+    "errors": {
+      "first_name_too_short": "Doit contenir au moins 1 caractère.",
+      "first_name_too_long": "Doit contenir moins de 16 caractères.",
+      "last_name_too_short": "Doit contenir au moins 1 caractère.",
+      "last_name_too_long": "Doit contenir moins de 16 caractères.",
+      "invalid_email": "Veuillez saisir une adresse e-mail valide.",
+      "email_in_use": "Un compte avec cet e-mail existe déjà.",
+      "invalid_email_code": "Code de vérification incorrect.",
+      "code_expired": "Le code de vérification a expiré.",
+      "compromised_email_code": "Trop de tentatives. Demandez un nouveau code.",
+      "verification_not_started": "La session d'inscription a expiré. Veuillez recommencer.",
+      "password_too_short": "Le mot de passe doit contenir au moins 6 caractères.",
+      "password_too_long": "Le mot de passe doit contenir moins de 20 caractères.",
+      "passwords_do_not_match": "Les mots de passe ne correspondent pas.",
+      "terms_required": "Vous devez accepter les conditions générales.",
+      "invalid_phone": "Veuillez saisir un numéro de téléphone valide.",
+      "phone_in_use": "Un compte avec ce numéro de téléphone existe déjà.",
+      "invalid_preferred_color": "Veuillez saisir un code couleur hexadécimal valide.",
+      "invalid_image": "Veuillez téléverser une URL d'image valide.",
+      "invalid_locale": "Veuillez sélectionner une langue valide."
+    },
+    "sign_in": "Se connecter",
+    "sign_out": "Se déconnecter",
+    "sign_up": "S'inscrire",
+    "already_have_account": "Vous avez déjà un compte ?",
+    "dont_have_account": "Vous n'avez pas de compte ?",
+    "forgot_password": "Mot de passe oublié ?",
+    "abort_registration": "Abandonner l'inscription",
+    "abort_password_reset": "Annuler la réinitialisation",
+    "actions": {
+      "resend_code": "Renvoyer le code",
+      "send_reset_code": "Envoyer le code",
+      "verify_reset_code": "Vérifier le code",
+      "save_new_password": "Enregistrer le nouveau mot de passe"
+    },
+    "providers": {
+      "github": "Se connecter avec GitHub",
+      "google": "Se connecter avec Google"
+    }
+  },
+  "connection": {
+    "status": {
+      "connecting": "Connexion au serveur...",
+      "connected": "Connecté",
+      "disconnected": "Connexion perdue, reconnexion..."
+    }
+  },
+  "access_levels": {
+    "private": "Privé",
+    "public_view": "Lecture",
+    "public_edit": "Édition"
+  },
+  "member_roles": {
+    "viewer": "Lecteur",
+    "editor": "Éditeur",
+    "admin": "Admin"
+  },
+  "members": {
+    "invite_title": "Inviter à collaborer",
+    "invite_description": "Ajoutez des membres de l'équipe par nom d'utilisateur ou e-mail.",
+    "invite_empty": "Aucun utilisateur trouvé",
+    "no_members": "Aucun membre pour le moment. Invitez votre équipe à collaborer !"
+  },
+  "account": "Compte",
+  "profile": "Profil",
+  "settings": {
+    "title": "Paramètres",
+    "theme": "Thème",
+    "language": "Langue",
+    "description": "Gérez votre profil et l'apparence de Power Paint.",
+    "themes": {
+      "light": "Thème clair",
+      "dark": "Thème sombre",
+      "system": "Thème système"
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Voici comment vos collaborateurs vous voient sur les tableaux et dans les listes de membres.",
+      "name": "Nom",
+      "phone": "Téléphone",
+      "save": "Enregistrer les modifications",
+      "saving": "Enregistrement...",
+      "saved": "Profil mis à jour",
+      "failed": "Impossible d'enregistrer le profil. Réessayez."
+    },
+    "appearance": {
+      "title": "Apparence",
+      "description": "Le thème s'applique à cet appareil. La langue est utilisée dans l'interface et dans les e-mails."
+    },
+    "errors": {
+      "name_too_short": "Saisissez un nom",
+      "name_too_long": "Le nom est trop long"
+    }
+  },
+  "user_profile": {
+    "activity": "Tableaux et carnets récemment mis à jour",
+    "shared_activity": "Tableaux et carnets partagés",
+    "workspaces": "Mes espaces de travail",
+    "shared_workspaces": "Espaces de travail partagés",
+    "unavailable": "Impossible de charger les espaces de travail, tableaux et carnets.",
+    "joined": "Inscrit le",
+    "cursor_color": "Couleur du curseur",
+    "edit": "Modifier le profil",
+    "notFound": {
+      "title": "Profil introuvable",
+      "description": "L'utilisateur que vous recherchez n'existe pas."
+    }
+  },
+  "resources": {
+    "duplicate": "Copier dans mon espace de travail personnel",
+    "copyName": "Copie de {name}",
+    "copyFailed": "Impossible de créer une copie",
+    "home": "Tableau de bord",
+    "recent": "Récent",
+    "boards": "Tableaux",
+    "notebooks": "Carnets",
+    "workspaces": "Espaces de travail",
+    "board": "Tableau",
+    "notebook": "Carnet",
+    "workspace": "Espace de travail",
+    "all": "Tous",
+    "allWorkspaces": "Tous les espaces de travail",
+    "allAccess": "Tout accès",
+    "access": "Accès",
+    "type": "Type de ressource",
+    "sort": "Trier par",
+    "owned": "Créés par moi",
+    "shared": "Partagés avec moi",
+    "public": "Public",
+    "updated": "Dernière modification",
+    "name": "Par nom",
+    "search": "Rechercher par nom",
+    "filters": "Filtres",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer",
+    "noResults": "Aucun résultat trouvé",
+    "emptyrecent": "Aucune ressource récente pour le moment",
+    "emptyboards": "Aucun tableau pour le moment",
+    "emptynotebooks": "Aucun carnet pour le moment",
+    "emptyworkspaces": "Aucun espace de travail pour le moment",
+    "more": "Charger plus",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "actions": "Actions pour {name}",
+    "renameNotebook": "Renommer le carnet",
+    "deleteNotebook": "Supprimer le carnet ?",
+    "shareNotebook": "Accès au carnet"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bienvenue sur votre tableau de bord."
+  },
+  "workspace": {
+    "errors": {
+      "name_too_short": "Le nom doit contenir au moins 3 caractères",
+      "name_too_long": "Le nom doit contenir moins de 25 caractères",
+      "invalid_access_level": "Niveau d'accès invalide",
+      "invalid_member_role": "Rôle de membre invalide",
+      "invalid_id": "Format d'identifiant d'espace de travail invalide",
+      "not_found_or_no_access": "L'espace de travail sélectionné n'existe pas ou vous n'y avez pas accès",
+      "duplicate_member": "Un utilisateur ne peut être ajouté qu'une seule fois"
+    },
+    "plural": "Espaces de travail",
+    "all": "Tous les espaces de travail",
+    "empty": "Aucun espace de travail disponible",
+    "settings": "Paramètres de l'espace de travail",
+    "notFound": {
+      "title": "Espace de travail introuvable",
+      "description": "L'espace de travail que vous recherchez n'existe pas ou est inaccessible."
+    },
+    "create": {
+      "action": "Créer",
+      "title": "Créer un nouvel espace de travail",
+      "description": "Saisissez les informations du nouvel espace de travail.",
+      "inputLabel": "Nom de l'espace de travail",
+      "inputPlaceholder": "Saisissez le nom de l'espace de travail"
+    },
+    "rename": {
+      "action": "Renommer",
+      "title": "Renommer l'espace de travail",
+      "description": "Voulez-vous vraiment renommer cet espace de travail ?",
+      "inputLabel": "Nom de l'espace de travail",
+      "inputPlaceholder": "Saisissez le nouveau nom"
+    },
+    "share": {
+      "action": "Partager",
+      "title": "Partager l'espace de travail et configurer l'accès",
+      "description": "Configurez les droits d'accès pour cet espace de travail et son contenu.",
+      "access_level": {
+        "private_description": "Seuls les membres invités ont accès.",
+        "public_view_description": "Toute personne disposant du lien direct peut consulter.",
+        "public_edit_description": "Toute personne disposant du lien direct peut consulter et modifier."
+      }
+    },
+    "delete": {
+      "action": "Supprimer",
+      "title": "Supprimer l'espace de travail",
+      "description": "Voulez-vous vraiment supprimer cet espace de travail ?",
+      "warning": "Attention",
+      "warningDescription": "Cette action est irréversible. Toutes les données associées à cet espace de travail seront définitivement supprimées.",
+      "inputLabel": "Pour confirmer, saisissez « {workspaceName} » dans le champ ci-dessous :",
+      "inputPlaceholder": "Saisissez le nom de l'espace de travail"
+    },
+    "load_more": "Afficher plus"
+  },
+  "syncError": "Les modifications hors ligne ne sont pas encore synchronisées. Réessayez une fois en ligne.",
+  "recoveryDescription": "Une page a été supprimée ailleurs. Votre travail local est conservé et peut être récupéré sous forme de copie.",
+  "recoverCopy": "Récupérer en tant que copie",
+  "offlineNotebook": "La création d'un carnet nécessite une connexion",
+  "offlinePageDelete": "La suppression de pages nécessite une connexion",
+  "recoverPageDescription": "« {title} » a été supprimé. Vous pouvez récupérer vos modifications locales dans une nouvelle page.",
+  "recoverPageCopy": "Récupérer une copie",
+  "notebookSyncPending": "Certaines modifications sont encore enregistrées sur cet appareil et attendent la synchronisation.",
+  "history": "Historique des versions",
+  "versionName": "Nom de la version",
+  "createVersion": "Nommer la version actuelle",
+  "automaticVersion": "Instantané automatique",
+  "namedVersion": "Version nommée",
+  "versionPreview": "Aperçu de la version",
+  "closeVersionPreview": "Fermer l'aperçu de la version",
+  "historyBlockChanged": "Bloc modifié",
+  "restoreVersion": "Restaurer la version",
+  "offlineHistory": "L'historique et la restauration nécessitent une connexion",
+  "revisionConflict": "La page a changé. Vérifiez la dernière révision et réessayez.",
+  "closeHistory": "Fermer l'historique",
+  "comments": "Commentaires",
+  "comment": "Commentaire",
+  "fragmentComments": "Fragments · {count}",
+  "pageComments": "Page · {count}",
+  "commentInput": "Écrire un commentaire",
+  "sendComment": "Envoyer",
+  "library": {
+    "trash": "Corbeille",
+    "invitations": "Invitations",
+    "favorites": "Favoris",
+    "history": "Historique",
+    "commands": "Commandes",
+    "save": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "pin": "Épingler",
+    "unpin": "Détacher",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "error": "Impossible d'enregistrer les modifications",
+    "empty": "Aucune correspondance",
+    "noFavorites": "Aucun favori pour le moment",
+    "noHistory": "Aucune visite pour le moment",
+    "more": "Afficher plus",
+    "close": "Fermer",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "placeholder": "Trouver un tableau, un carnet ou une commande",
+    "results": "Ressources",
+    "notifications": "Notifications",
+    "description": "Choisissez les événements qui apparaissent dans votre boîte de réception.",
+    "mentions": "Mentions dans les commentaires",
+    "replies": "Réponses aux discussions"
+  },
+  "materials": {
+    "workspaceBlocked": "Cet espace de travail contient des tableaux dans la corbeille. Leurs propriétaires doivent d'abord les restaurer.",
+    "trashNotice": "Le carnet « {name} » sera déplacé vers la corbeille. Son propriétaire peut le restaurer depuis le tableau de bord.",
+    "done": {
+      "move": "Élément déplacé",
+      "invite": "Invitation envoyée",
+      "accept": "Invitation acceptée",
+      "dismiss": "Invitation fermée",
+      "restore": "Élément restauré"
+    },
+    "move": "Déplacer",
+    "invite": "Inviter",
+    "close": "Fermer",
+    "incoming": "Reçues",
+    "outgoing": "Envoyées",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "cancel": "Annuler",
+    "restore": "Restaurer",
+    "noInvitations": "Aucune invitation pour le moment",
+    "noTrash": "La corbeille est vide",
+    "error": "L'action a échoué. Actualisez et réessayez.",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "warning": "Les membres de l'ancien espace de travail peuvent perdre l'accès. Les membres du nouvel espace de travail y gagneront accès. L'accès direct et public reste inchangé.",
+    "viewer": "Après acceptation, le destinataire pourra consulter cet élément.",
+    "person": "Nom ou e-mail",
+    "area": "Espace de travail",
+    "noAreas": "Aucun autre espace de travail disponible",
+    "noPeople": "Aucun utilisateur trouvé"
+  },
+  "inbox": {
+    "label": "Notifications, non lues {count}",
+    "title": "Notifications",
+    "unread": "Non lues",
+    "reply": "Nouvelle réponse dans une discussion",
+    "mention": "Vous avez été mentionné",
+    "empty": "Aucune notification pour le moment",
+    "hint": "Utilisez @nom pour mentionner un membre du carnet"
+  },
+  "signInToComment": "Connectez-vous pour commenter",
+  "deletedFragment": "Le fragment d'origine a été supprimé",
+  "resolve": "Résoudre",
+  "reopen": "Rouvrir",
+  "resolvedComments": "Résolus · {count}",
+  "noComments": "Aucun commentaire pour le moment",
+  "selectTextToComment": "Sélectionnez du texte pour commencer un commentaire de fragment",
+  "closeComments": "Fermer les commentaires",
+  "reply": "Répondre",
+  "collaboration": {
+    "activeUsers": "Utilisateurs actifs",
+    "editingHere": "Modifie ici"
+  },
+  "notebook": {
+    "plural": "Carnets",
+    "history": "Historique des versions",
+    "errors": {
+      "name_too_short": "Le nom doit contenir au moins 3 caractères",
+      "name_too_long": "Le nom doit contenir moins de 25 caractères",
+      "invalid_member_role": "Rôle de membre invalide",
+      "duplicate_member": "Un utilisateur ne peut être ajouté qu'une seule fois",
+      "page_title_too_long": "Le titre de la page doit contenir au maximum 100 caractères",
+      "invalid_operation_id": "Identifiant d'opération invalide"
+    },
+    "create": {
+      "title": "Créer un nouveau carnet",
+      "description": "Créez un carnet collaboratif dans cet espace de travail.",
+      "nameInputLabel": "Nom du carnet",
+      "nameInputPlaceholder": "Saisissez le nom du carnet"
+    },
+    "page": {
+      "untitled": "Sans titre",
+      "searchPlaceholder": "Trouver une page",
+      "searchLabel": "Rechercher des pages",
+      "list": "Pages",
+      "empty": "Aucune page trouvée",
+      "emptyNotebook": "Ce carnet n'a pas encore de pages.",
+      "create": "Nouvelle page",
+      "createFirst": "Créer la première page",
+      "settings": "Paramètres de la page",
+      "moveUp": "Monter la page",
+      "moveDown": "Descendre la page",
+      "delete": "Supprimer la page",
+      "confirmDelete": "Confirmer la suppression"
+    },
+    "editor": {
+      "selectedPages": "Pages sélectionnées",
+      "downloadPages": "Télécharger le PDF ({count})",
+      "textWidth": "Largeur du texte",
+      "narrow": "Étroite",
+      "wide": "Large",
+      "blockActions": "Actions du bloc",
+      "upBlock": "Monter",
+      "downBlock": "Descendre",
+      "copyBlock": "Dupliquer",
+      "removeBlock": "Supprimer le bloc",
+      "transform": "Transformer en",
+      "heading3": "Titre 3",
+      "themeAction": "Changer de thème",
+      "pdfAction": "Exporter en PDF",
+      "newBoardAction": "Créer un tableau",
+      "newBookAction": "Créer un carnet",
+      "tableMenu": "Actions du tableau",
+      "addRowBefore": "Insérer une ligne au-dessus",
+      "addRowAfter": "Insérer une ligne en dessous",
+      "deleteRow": "Supprimer la ligne",
+      "addColumnBefore": "Insérer une colonne à gauche",
+      "addColumnAfter": "Insérer une colonne à droite",
+      "deleteColumn": "Supprimer la colonne",
+      "toggleHeaderRow": "Activer/désactiver la ligne d'en-tête",
+      "deleteTable": "Supprimer le tableau",
+      "trashPages": "Pages supprimées",
+      "restorePage": "Restaurer",
+      "noDeleted": "Aucune page supprimée",
+      "previousMatch": "Correspondance précédente",
+      "nextMatch": "Correspondance suivante",
+      "matchCount": "{index} sur {total}",
+      "closeSearch": "Fermer la recherche",
+      "content": "Contenu de la page du carnet",
+      "formula": "Formule",
+      "outline": "Sommaire",
+      "outlineEmpty": "Aucun titre sur cette page pour le moment",
+      "closeOutline": "Fermer le sommaire",
+      "pin": "Épingler le sommaire",
+      "format": "Formater la sélection",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "strike": "Barré",
+      "link": "Lien",
+      "linkSearch": "URL, tableau ou carnet",
+      "backlinks": "Liens retour",
+      "noBacklinks": "Aucun lien retour pour le moment",
+      "closeBacklinks": "Fermer les liens retour",
+      "apply": "Appliquer",
+      "comment": "Commentaire",
+      "insert": "Insérer un bloc",
+      "paragraph": "Paragraphe",
+      "heading": "Titre",
+      "bulletList": "Liste à puces",
+      "orderedList": "Liste numérotée",
+      "taskList": "Liste de tâches",
+      "quote": "Citation",
+      "divider": "Séparateur",
+      "table": "Tableau",
+      "codeBlock": "Bloc de code",
+      "inlineMath": "Formule en ligne",
+      "blockMath": "Formule en bloc",
+      "image": "Image (jusqu'à 4 Mo)",
+      "file": "Fichier (jusqu'à 4 Mo)",
+      "uploadInput": "Téléverser un fichier",
+      "uploading": "Téléversement du fichier",
+      "uploadError": "Échec du téléversement. Vous pouvez réessayer.",
+      "offlineFiles": "Les nouveaux fichiers nécessitent une connexion",
+      "retryUpload": "Réessayer le téléversement",
+      "connecting": "Connexion",
+      "synced": "Synchronisé",
+      "disconnected": "Déconnecté",
+      "denied": "Accès refusé",
+      "parent": "Page parente",
+      "root": "Niveau supérieur",
+      "pageTitle": "Titre de la page"
+    }
+  },
+  "board": {
+    "errors": {
+      "name_too_short": "Le nom doit contenir au moins 3 caractères",
+      "name_too_long": "Le nom doit contenir moins de 25 caractères",
+      "invalid_member_role": "Rôle de membre invalide",
+      "duplicate_member": "Un utilisateur ne peut être ajouté qu'une seule fois"
+    },
+    "context_menu": {
+      "copy": "Copier",
+      "copy_as_png": "Copier en PNG",
+      "copy_as_jpeg": "Copier en JPEG",
+      "export_as_png": "Exporter en PNG",
+      "export_as_jpeg": "Exporter en JPEG",
+      "paste": "Coller",
+      "duplicate": "Dupliquer",
+      "group": "Grouper",
+      "ungroup": "Dissocier",
+      "bring_to_front": "Mettre au premier plan",
+      "bring_forward": "Avancer d'un plan",
+      "send_backward": "Reculer d'un plan",
+      "send_to_back": "Mettre à l'arrière-plan",
+      "delete": "Supprimer"
+    },
+    "plural": "Tableaux",
+    "all": "Tous les tableaux",
+    "personal": "Tableaux personnels",
+    "empty": "Aucun tableau disponible",
+    "settings": "Paramètres du tableau",
+    "preferences": {
+      "export": "Enregistrer en {format}",
+      "export_error": "Impossible d'exporter le tableau. Vérifiez qu'il contient du contenu et que toutes les images sont chargées.",
+      "title": "Préférences",
+      "show_cursors": "Afficher les curseurs",
+      "show_offscreen_cursors": "Afficher les curseurs hors écran"
+    },
+    "notFound": {
+      "title": "Tableau introuvable",
+      "description": "Le tableau que vous recherchez n'existe pas ou est inaccessible."
+    },
+    "create": {
+      "action": "Créer",
+      "title": "Créer un nouveau tableau",
+      "description": "Saisissez les informations du nouveau tableau.",
+      "nameInputLabel": "Nom du tableau",
+      "nameInputPlaceholder": "Saisissez le nom du tableau",
+      "workspaceInputLabel": "Espace de travail",
+      "workspaceInputPlaceholder": "Sélectionnez un espace de travail"
+    },
+    "rename": {
+      "action": "Renommer",
+      "title": "Renommer le tableau",
+      "description": "Voulez-vous vraiment renommer ce tableau ?",
+      "inputLabel": "Nom du tableau",
+      "inputPlaceholder": "Saisissez le nouveau nom"
+    },
+    "share": {
+      "action": "Partager",
+      "title": "Partager le tableau et configurer l'accès",
+      "description": "Configurez les droits d'accès pour ce tableau.",
+      "tabs": {
+        "share": "Partager",
+        "export": "Exporter"
+      },
+      "access_level": {
+        "private_description": "Seuls les membres invités ont accès.",
+        "public_view_description": "Toute personne disposant du lien direct peut consulter.",
+        "public_edit_description": "Toute personne disposant du lien direct peut consulter et modifier."
+      },
+      "export_coming_soon": "Bientôt disponible !"
+    },
+    "delete": {
+      "action": "Supprimer",
+      "title": "Supprimer le tableau",
+      "description": "Voulez-vous vraiment supprimer ce tableau ?",
+      "warning": "Attention",
+      "warningDescription": "Le tableau sera déplacé vers la corbeille. Son propriétaire peut le restaurer depuis le tableau de bord.",
+      "inputLabel": "Pour confirmer, saisissez « {boardName} » dans le champ ci-dessous :",
+      "inputPlaceholder": "Saisissez le nom du tableau"
+    }
+  },
+  "guestNameParts": {
+    "Swift": "Vif",
+    "Silent": "Discret",
+    "Brave": "Brave",
+    "Clever": "Sage",
+    "Mighty": "Vaillant",
+    "Lion": "Lion",
+    "Eagle": "Aigle",
+    "Wolf": "Loup",
+    "Tiger": "Tigre",
+    "Bear": "Ours"
+  },
+  "toolbar": {
+    "tools": {
+      "select": "Sélectionner",
+      "hand": "Main",
+      "rect": "Rectangle",
+      "circle": "Cercle",
+      "draw": "Dessiner",
+      "text": "Texte",
+      "image": "Image",
+      "eraser": "Gomme"
+    },
+    "zoom": {
+      "in": "Zoomer",
+      "out": "Dézoomer",
+      "reset": "Réinitialiser le zoom",
+      "fit": "Ajuster au contenu"
+    },
+    "history": {
+      "undo": "Annuler",
+      "redo": "Rétablir"
+    },
+    "sidebar": {
+      "backgroundColor": "Couleur de fond du canevas",
+      "hexCode": "Code hexadécimal",
+      "grouping": "Regroupement",
+      "order": "Ordre",
+      "groups": "Groupes",
+      "group": "Grouper",
+      "ungroup": "Dissocier",
+      "groups_empty": "Aucun groupe pour le moment",
+      "bring_to_front": "Mettre au premier plan",
+      "bring_forward": "Avancer d'un plan",
+      "send_backward": "Reculer d'un plan",
+      "send_to_back": "Mettre à l'arrière-plan",
+      "position": "Position",
+      "size": "Taille",
+      "rotation": "Rotation",
+      "rotation_ccw": "Pivoter vers la gauche",
+      "rotation_reset": "Réinitialiser",
+      "rotation_reset_tooltip": "Réinitialiser la rotation",
+      "rotation_cw": "Pivoter vers la droite",
+      "appearance": "Apparence",
+      "opacity": "Opacité",
+      "text": "Texte",
+      "font": "Police",
+      "align_left": "Aligner à gauche",
+      "align_center": "Centrer",
+      "align_right": "Aligner à droite",
+      "align_justify": "Justifier",
+      "align_top": "Aligner en haut",
+      "align_middle": "Aligner au milieu",
+      "align_bottom": "Aligner en bas",
+      "fill": "Remplissage",
+      "fill_none": "Aucun",
+      "fill_solid": "Uni",
+      "fill_gradient": "Dégradé",
+      "gradient_linear": "Linéaire",
+      "gradient_radial": "Radial",
+      "gradient_angle": "Angle du dégradé",
+      "stroke": "Contour",
+      "stroke_solid": "Plein",
+      "stroke_dashed": "Pointillés",
+      "stroke_dash_dotted": "Tirets et points",
+      "multipleSelected": "{count} éléments sélectionnés",
+      "delete": "Supprimer la sélection"
+    }
+  },
+  "email": {
+    "signup": {
+      "subject": "Confirmez votre adresse e-mail",
+      "greeting": "Bonjour, {name} !",
+      "message": "Merci de vous être inscrit sur Power Paint ! Veuillez confirmer votre adresse e-mail en saisissant le code de vérification.",
+      "closing": "Si vous n'avez pas demandé cet e-mail, vous pouvez l'ignorer en toute sécurité.",
+      "rights": "© {year} Power Paint. Tous droits réservés."
+    },
+    "reset": {
+      "subject": "Réinitialisation de votre mot de passe",
+      "greeting": "Bonjour, {name} !",
+      "message": "Nous avons reçu une demande de réinitialisation de votre mot de passe. Utilisez le code ci-dessous pour continuer.",
+      "warning": "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez cet e-mail ou contactez le support.",
+      "rights": "© {year} Power Paint. Tous droits réservés."
+    }
+  },
+  "help_dialog": {
+    "trigger_title": "Aide et raccourcis",
+    "title": "Aide et raccourcis",
+    "description": "Liste de tous les raccourcis clavier et fonctions principales",
+    "tools": "Outils",
+    "tool_select": "Sélectionner",
+    "tool_hand": "Main",
+    "tool_rect": "Rectangle",
+    "tool_circle": "Cercle",
+    "tool_draw": "Dessiner",
+    "tool_eraser": "Gomme",
+    "tool_text": "Texte",
+    "actions": "Actions",
+    "action_copy": "Copier",
+    "action_paste": "Coller",
+    "action_duplicate": "Dupliquer",
+    "action_delete": "Supprimer la sélection",
+    "action_undo": "Annuler",
+    "action_redo": "Rétablir",
+    "canvas": "Commandes du canevas",
+    "canvas_zoom": "Zoom",
+    "canvas_pan": "Déplacement",
+    "canvas_context_menu": "Menu contextuel",
+    "canvas_multi_select": "Sélection multiple",
+    "features": "Fonctionnalités",
+    "feature_smart_copy": "Copie intelligente",
+    "feature_export": "Exporter la sélection",
+    "feature_multiplayer": "Multijoueur",
+    "feature_smart_navigation": "Navigation intelligente",
+    "keys_mouse_wheel": "Molette de la souris",
+    "keys_lmb": "Bouton gauche",
+    "keys_rmb": "Bouton droit",
+    "label_or": "ou"
+  },
+  "Landing": {
+    "Hero": {
+      "title": "Power Paint",
+      "description": "Un tableau blanc infini pour collaborer. Dessinez, planifiez et donnez vie aux idées avec votre équipe en temps réel.",
+      "start_free": "Commencer gratuitement"
+    },
+    "Features": {
+      "infinite_canvas_title": "Canevas infini",
+      "infinite_canvas_description": "Travaillez sur un canevas qui ne se termine jamais.",
+      "multiplayer_title": "Multijoueur",
+      "multiplayer_description": "Collaborez en voyant chaque mouvement du curseur de vos collègues.",
+      "custom_tools_title": "Outils personnalisés",
+      "custom_tools_description": "Créez et utilisez vos propres outils de dessin.",
+      "role_system_title": "Système de rôles",
+      "role_system_description": "Gérez l'accès et les permissions des utilisateurs.",
+      "open_source_title": "Open source",
+      "open_source_description": "Utilisez et contribuez au code open source.",
+      "cloud_storage_title": "Stockage cloud",
+      "cloud_storage_description": "Stockez votre travail dans le cloud et y accédez de partout."
+    },
+    "feature_cards": {
+      "return_to_focus": "Retour au focus",
+      "return_to_focus_desc": "Revenez au bon endroit sur le canevas lorsque vous vous perdez dans le zoom ou le déplacement.",
+      "smart_eraser": "Gomme intelligente",
+      "smart_eraser_desc": "Supprimez les traits de pinceau d'un seul geste, ou maintenez Alt pour effacer rapidement la sélection sans interrompre votre flux.",
+      "role_based_access": "Accès par rôle",
+      "role_based_access_desc": "Contrôlez qui peut consulter, modifier ou gérer le tableau sans complexité inutile.",
+      "collaborative_editing": "Édition collaborative",
+      "collaborative_editing_desc": "Laissez plusieurs personnes travailler en même temps sans se marcher sur les pieds.",
+      "more_than_board": "Plus qu'un simple tableau pour chaque tâche",
+      "more_than_board_desc": "Profitez de fonctionnalités avancées - de la collaboration en temps réel et de l'édition flexible au contrôle d'accès et à d'autres outils conçus pour tout flux de travail."
+    },
+    "Comparison": {
+      "why_title": "Pourquoi Power Paint ?",
+      "why_desc": "Comparez-nous aux autres solutions populaires du marché.",
+      "headers": {
+        "analog": "Alternative",
+        "drawback": "Inconvénient",
+        "advantage": "Avantage"
+      },
+      "excalidraw": {
+        "drawback": "Pas de gestion des rôles",
+        "advantage": "Contrôle complet de la session"
+      },
+      "drawio": {
+        "drawback": "Synchronisation lente",
+        "advantage": "Synchronisation instantanée"
+      },
+      "figma": {
+        "drawback": "Logiciel propriétaire",
+        "advantage": "Open source et personnalisable"
+      },
+      "doubt_title": "Encore un doute ?",
+      "doubt_desc": "Voici une comparaison détaillée des fonctions clés de Power Paint avec d'autres outils.",
+      "col_feature": "Fonctionnalité",
+      "features": {
+        "quick_sketches": "Croquis et idées rapides",
+        "real_time": "Édition collaborative en temps réel",
+        "distributed": "Travail en équipes distribuées",
+        "access_control": "Contrôle d'accès (rôles, permissions)",
+        "self_hosted": "Déploiement auto-hébergé",
+        "education": "Utilisation dans l'enseignement",
+        "brainstorming": "Brainstorming et sessions de tableau blanc"
+      }
+    },
+    "CTA": {
+      "ready_title": "Prêt à commencer ?",
+      "ready_desc": "Rejoignez des milliers d'équipes qui utilisent déjà Power Paint pour visualiser leurs idées.",
+      "start_free": "Commencer gratuitement"
+    }
+  }
+}

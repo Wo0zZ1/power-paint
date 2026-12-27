@@ -92,4 +92,15 @@ describe('collabProxy', () => {
 
 		expect(collab.identities).toEqual(['user-1'])
 	})
+
+	test('Internal state API недоступен через публичный gateway', async () => {
+		const collab = await startCollab()
+		const gateway = await startGateway(collab.port)
+
+		const response = await fetch(`http://127.0.0.1:${gateway.port}/internal/documents/notebook-page:test`)
+
+		stop(gateway.server)
+		stop(collab.server)
+		expect(await response.text()).toBe('web')
+	})
 })

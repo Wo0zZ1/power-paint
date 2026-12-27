@@ -2,12 +2,17 @@ import {
   boardAccessChangedSchema,
   boardDeletedSchema,
   EVENT_STREAMS,
+  notebookPageAccessChangedSchema,
 } from "@power-paint/contracts";
 import { consumeGroup, readBroadcast } from "@power-paint/events";
 
 import { CONFIG } from "./config";
 import { deleteDocument } from "./extensions/database";
 import { hocuspocus } from "./hocuspocus";
+import {
+  closeNotebookPages,
+  closeNotebookPagesPublisher,
+} from "./notebook-invalidation";
 
 // Разрыв соединений - единственный честный способ применить новые права:
 // подключённый клиент уже прошёл проверку, и другого момента спросить заново нет.
@@ -63,8 +68,18 @@ export const startInvalidationListener = () => {
       schema: boardAccessChangedSchema,
       handler: ({ boardId }) => closeDocument(boardId, "access changed"),
     }),
+    readBroadcast({
+      redisUrl: CONFIG.REDIS_URL,
+      stream: EVENT_STREAMS.NOTEBOOK_PAGE_ACCESS_CHANGED,
+      schema: notebookPageAccessChangedSchema,
+      handler: ({ pageIds }) =>
+        closeNotebookPages(hocuspocus.hocuspocus, pageIds),
+    }),
   ];
 };
 
 export const stopInvalidationListener = () =>
-  Promise.all(readers.map((reader) => reader.close()));
+  Promise.all([
+    ...readers.map((reader) => reader.close()),
+    closeNotebookPagesPublisher(),
+  ]);

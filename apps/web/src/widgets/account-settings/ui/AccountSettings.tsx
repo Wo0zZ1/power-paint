@@ -10,6 +10,7 @@ import { EditProfileForm } from "@/features/edit-profile";
 import { LanguageSelect } from "@/features/switch-language";
 import { ThemeSwitcher } from "@/features/switch-theme";
 
+import { NotificationSettings } from "./NotificationSettings";
 import { SettingsSection } from "./SettingsSection";
 
 export function AccountSettings() {
@@ -39,6 +40,7 @@ export function AccountSettings() {
           <LanguageSelect id="settings-language" userId={profile.id} />
         </div>
       </SettingsSection>
+      <NotificationSettings actor={profile.id} />
     </div>
   );
 }

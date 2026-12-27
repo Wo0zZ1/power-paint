@@ -9,14 +9,12 @@ const toPublicUser = ({
 	userId,
 	name,
 	image,
-	email,
 	preferredColor,
 	created_at,
 }: Profile): PublicUser => ({
 	id: userId,
 	name,
 	image,
-	email,
 	preferredColor,
 	created_at,
 })
@@ -36,7 +34,12 @@ export class ProfilesService {
 		const profile = await this.profiles.findById(userId)
 		if (!profile) throw new NotFoundException('Profile not found')
 
-		return { ...toPublicUser(profile), phone: profile.phone, locale: profile.locale }
+		return {
+			...toPublicUser(profile),
+			email: profile.email,
+			phone: profile.phone,
+			locale: profile.locale,
+		}
 	}
 
 	// Пачкой, а не по одному: boards обогащает списки участников одним запросом.

@@ -6,6 +6,8 @@ const envSchema = z.object({
 	USERS_SERVICE_URL: z.string().min(1),
 	REDIS_URL: z.string().min(1),
 	PORT: z.coerce.number().default(3004),
+	COLLAB_SERVICE_URL: z.string().default('http://collab:3005'),
+	COLLAB_INTERNAL_TOKEN: z.preprocess(value => value || undefined, z.string().min(32).optional()),
 })
 
 const parsed = envSchema.safeParse(process.env)

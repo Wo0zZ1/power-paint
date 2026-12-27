@@ -1,5 +1,6 @@
 import {
 	boardsQuerySchema,
+	boardsSearchQuerySchema,
 	createBoardSchema,
 	updateBoardSchema,
 } from '@power-paint/contracts'
@@ -9,6 +10,7 @@ import { z } from 'zod'
 export class CreateBoardDto extends createZodDto(createBoardSchema) {}
 export class UpdateBoardDto extends createZodDto(updateBoardSchema) {}
 export class BoardsQueryDto extends createZodDto(boardsQuerySchema) {}
+export class BoardsSearchQueryDto extends createZodDto(boardsSearchQuerySchema) {}
 
 const base64ImageSchema = z
 	.string()

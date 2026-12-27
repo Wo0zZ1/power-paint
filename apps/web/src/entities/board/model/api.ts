@@ -55,13 +55,15 @@ const fetchBoard = async ({
 export const fetchBoardMeta = async ({
   boardId,
   forwardedFor,
+  cookieString,
 }: {
   boardId: Board["id"];
   forwardedFor?: string | null;
+  cookieString?: string;
 }): Promise<Pick<Board, "name">> => {
   const response = await fetch(
     `${url}/${boardId}/meta`,
-    fetchInitWithCookies({ forwardedFor }),
+    fetchInitWithCookies({ forwardedFor, cookieString }),
   );
 
   if (!response.ok) throw new Error("Failed to fetch board meta");

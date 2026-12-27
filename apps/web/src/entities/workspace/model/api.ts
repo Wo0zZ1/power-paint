@@ -112,6 +112,7 @@ const removeWorkspace = async (
     method: "DELETE",
   });
 
+  if (response.status === 409) throw new Error("WORKSPACE_TRASH_CONFLICT");
   if (!response.ok) throw new Error("Failed to delete workspace");
 
   return response.json();

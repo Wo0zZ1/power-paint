@@ -10,3 +10,4 @@ export { useTooltip } from "./useTooltip";
 export { useWindowSize } from "./useWindowSize";
 export { useOnClickOutside } from "./useOnClickOutside";
 export { useMembersManagement } from "./useMembersManagement";
+export { useOnlineStatus } from "./useOnlineStatus";

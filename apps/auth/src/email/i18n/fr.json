@@ -1,0 +1,18 @@
+{
+  "email": {
+    "signup": {
+      "subject": "Confirmez votre adresse e-mail",
+      "greeting": "Bonjour, {name} !",
+      "message": "Merci de vous être inscrit sur Power Paint ! Veuillez confirmer votre adresse e-mail en saisissant le code de vérification.",
+      "closing": "Si vous n'avez pas demandé cet e-mail, vous pouvez l'ignorer en toute sécurité.",
+      "rights": "© {year} Power Paint. Tous droits réservés."
+    },
+    "reset": {
+      "subject": "Réinitialisation de votre mot de passe",
+      "greeting": "Bonjour, {name} !",
+      "message": "Nous avons reçu une demande de réinitialisation de votre mot de passe. Utilisez le code ci-dessous pour continuer.",
+      "warning": "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez cet e-mail ou contactez le support.",
+      "rights": "© {year} Power Paint. Tous droits réservés."
+    }
+  }
+}

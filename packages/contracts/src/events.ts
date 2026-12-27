@@ -7,6 +7,7 @@ export const EVENT_STREAMS = {
   USER_CREATED: "user.created",
   BOARD_DELETED: "board.deleted",
   BOARD_ACCESS_CHANGED: "board.access_changed",
+  NOTEBOOK_PAGE_ACCESS_CHANGED: "notebook.page_access_changed",
   SESSION_REVOKED: "session.revoked",
 } as const;
 
@@ -26,6 +27,10 @@ export const boardAccessChangedSchema = z.object({
   boardId: z.guid(),
 });
 
+export const notebookPageAccessChangedSchema = z.object({
+  pageIds: z.array(z.guid()).min(1).max(100),
+});
+
 // Токены в событии уже отозваны и ни на что не годны, а шлюзу нужен именно
 // токен: по нему он кэширует личность.
 export const sessionRevokedSchema = z.object({
@@ -35,4 +40,7 @@ export const sessionRevokedSchema = z.object({
 export type UserCreatedEvent = z.infer<typeof userCreatedSchema>;
 export type BoardDeletedEvent = z.infer<typeof boardDeletedSchema>;
 export type BoardAccessChangedEvent = z.infer<typeof boardAccessChangedSchema>;
+export type NotebookPageAccessChangedEvent = z.infer<
+  typeof notebookPageAccessChangedSchema
+>;
 export type SessionRevokedEvent = z.infer<typeof sessionRevokedSchema>;

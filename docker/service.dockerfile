@@ -20,6 +20,7 @@ COPY packages/db/package.json packages/db/
 COPY packages/events/package.json packages/events/
 COPY apps/auth/package.json apps/auth/
 COPY apps/boards/package.json apps/boards/
+COPY apps/notebooks/package.json apps/notebooks/
 COPY apps/collab/package.json apps/collab/
 COPY apps/gateway/package.json apps/gateway/
 COPY apps/migrator/package.json apps/migrator/
@@ -43,11 +44,22 @@ FROM base AS runner
 ARG SERVICE
 ENV NODE_ENV=production
 ENV SERVICE=${SERVICE}
+ENV COREPACK_HOME=/opt/corepack
 
 COPY --from=builder /app ./
+# Закреплённый Yarn загружается при сборке и нужен runtime без доступа к реестру.
+COPY --from=builder --chown=node:node /root/.cache/node/corepack/ /opt/corepack/
 
 # Сервису не нужно писать в образ, поэтому root ему ни к чему: взлом процесса
 # не должен давать права суперпользователя в контейнере.
 USER node
 
 CMD yarn workspace @power-paint/${SERVICE} start
+
+FROM runner AS notebooks-pdf
+USER root
+RUN apk add --no-cache chromium font-noto
+ENV CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser
+USER node
+
+FROM runner AS service

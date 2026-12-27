@@ -1,4 +1,4 @@
-import { BoardsApi } from "./api";
+import { BoardsApi, fetchBoardMeta } from "./api";
 
 const fetchMock = jest.fn();
 
@@ -21,5 +21,13 @@ describe("BoardsApi", () => {
     await BoardsApi.updateOne({ boardId: "b", data: { name: "Доска" } });
 
     expect(sentContentType()).toBe("application/json");
+  });
+
+  test("Метаданные доски передают cookies пользователя и не кешируются", async () => {
+    await fetchBoardMeta({ boardId: "b", cookieString: "session=test-cookie" });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(new Headers(init.headers).get("cookie")).toBe("session=test-cookie");
+    expect(init.cache).toBe("no-store");
   });
 });

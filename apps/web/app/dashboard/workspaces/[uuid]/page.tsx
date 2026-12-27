@@ -11,6 +11,7 @@ import type { WorkspaceWithAccess } from "@/entities/workspace";
 import { getWorkspaceQueryOption } from "@/entities/workspace/server";
 
 import { BoardsCarouselBlock } from "@/widgets/boards-carousel";
+import {ResourceSection} from "@/widgets/dashboard/ui/ResourceSection";
 
 export default async function Workspace({
   params,
@@ -39,7 +40,7 @@ export default async function Workspace({
   }
 
   return (
-    <BoardsCarouselBlock
+    <div className="space-y-8"><BoardsCarouselBlock
       className="mt-12"
       title={t("plural")}
       workspaceWithAccess={workspaceWithAccess}
@@ -52,6 +53,6 @@ export default async function Workspace({
           </Link>
         </Button>
       }
-    />
+    /><ResourceSection section="notebooks" filters={{workspaceId:uuid}}/></div>
   );
 }

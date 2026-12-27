@@ -72,6 +72,10 @@ export const DEFAULT_WORKSPACES_PAGE_SIZE = 24;
 export const MAX_WORKSPACES_PAGE_SIZE = 100;
 
 export const workspacesQuerySchema = z.object({
+  q: z.string().trim().refine(value => !value.includes("\0")).optional(),
+  access: z.enum(["owned", "shared", "public"]).optional(),
+  workspaceId: z.uuid().optional(),
+  sort: z.enum(["updated","name"]).optional(),
   type: z.enum(WorkspaceType).optional(),
   userId: z.uuid().optional(),
   // Только области, где можно создавать доски: владелец или администратор
