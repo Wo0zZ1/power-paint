@@ -16,7 +16,7 @@ setup('authenticate', async ({ page }) => {
 
 	await page.waitForURL(/dashboard/)
 
-	await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+	await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible()
 
 	await page.context().storageState({ path: authFile })
 })

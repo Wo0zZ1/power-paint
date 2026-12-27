@@ -1,0 +1,3 @@
+export const HOVER_RETENTION_MS = 30_000;
+export const PRESENCE_STALE_MS = 60_000;
+export const PRESENCE_HEARTBEAT_MS = 15_000;

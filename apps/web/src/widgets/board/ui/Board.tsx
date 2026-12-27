@@ -15,6 +15,7 @@ import { getSession } from "@/shared/session/server";
 import type { BoardWithAccess } from "@/shared/types";
 
 import { getBoardQueryOption } from "@/entities/board/server";
+import { RecordOpen } from "@/entities/resource/ui/RecordOpen";
 
 import type { UserAwareness } from "../model";
 
@@ -68,6 +69,7 @@ export async function Board({ className, boardId }: BoardProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
+      {session && <RecordOpen kind="board" resourceId={boardId} actorId={session.id} />}
       <div className={cn(className, "grow min-w-0 min-h-0 overflow-hidden")}>
         <div className="w-full h-full min-w-0 min-h-0">
           <KonvaBoard

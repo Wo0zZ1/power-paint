@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common'
 import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 
-import { CurrentUserId } from '../currentUserId.decorator'
+import { CurrentUserId, OptionalUserId } from '../currentUserId.decorator'
 
 import { SavePreviewDto } from './board.dto'
 import { PreviewService } from './preview.service'
@@ -23,10 +23,10 @@ export class PreviewController {
 	@Get()
 	@ApiOperation({ summary: 'Снимок холста картинкой' })
 	@ApiQuery({ name: 'theme', required: false, enum: ['light', 'dark'] })
-	@Header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400')
+	@Header('Cache-Control', 'private, no-store')
 	// StreamableFile, а не Buffer: голый Buffer Nest сериализует в JSON.
-	async get(@Param('id') id: string, @Query('theme') theme?: string) {
-		const { contentType, body } = await this.previews.get(id, theme)
+	async get(@Param('id') id: string, @Query('theme') theme?: string, @OptionalUserId() actor?: string) {
+		const { contentType, body } = await this.previews.get(id, theme, actor)
 
 		return new StreamableFile(body, { type: contentType })
 	}

@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { signIn, signOut } from "./api";
+import { setOfflineActor } from "./offlineActor";
 
 export const useSignIn = (onSuccess?: () => void) => {
   const router = useRouter();
@@ -22,6 +23,9 @@ export const useSignOut = () => {
 
   return useMutation({
     mutationFn: signOut,
-    onSuccess: () => router.refresh(),
+    onSuccess: () => {
+      setOfflineActor(null);
+      router.refresh();
+    },
   });
 };

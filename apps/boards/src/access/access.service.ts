@@ -101,6 +101,16 @@ export class AccessService {
 		}
 	}
 
+	participatingTeams(viewer: string, participant: string): Prisma.WorkspaceWhereInput {
+		return {
+			type: 'team',
+			AND: [
+				this.visibleWorkspaces(viewer),
+				{ OR: [{ ownerId: participant }, { members: { some: { userId: participant } } }] },
+			],
+		}
+	}
+
 	manageableWorkspaces(userId?: string): Prisma.WorkspaceWhereInput {
 		if (!userId) return { id: { in: [] } }
 

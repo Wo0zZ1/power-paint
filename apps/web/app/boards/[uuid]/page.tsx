@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 
 import { ROUTES } from "@/shared/config";
+import { getSession } from "@/shared/session/server";
 
 import { fetchBoardMeta } from "@/entities/board/server";
 
 import { Board } from "@/widgets/board";
+import { PersonalNavigation } from "@/widgets/dashboard/ui/PersonalNavigation";
 
 export async function generateMetadata({
   params,
@@ -18,6 +20,7 @@ export async function generateMetadata({
 
   const board = await fetchBoardMeta({
     boardId: uuid,
+    cookieString: headerStore.get("cookie") ?? undefined,
     forwardedFor: headerStore.get("x-forwarded-for"),
   }).catch(() => null);
 
@@ -67,5 +70,11 @@ export default async function Boards({
 }) {
   const { uuid } = await params;
 
-  return <Board boardId={uuid} />;
+  const session = await getSession();
+  return (
+    <>
+      {session && <PersonalNavigation actor={session.id} compact />}
+      <Board boardId={uuid} />
+    </>
+  );
 }

@@ -1,0 +1,805 @@
+{
+  "notebookPdf": {
+    "page": "Seite als PDF",
+    "notebook": "Notizbuch als PDF",
+    "offline": "Verbinde dich mit dem Internet, um ein PDF zu exportieren.",
+    "failed": "Das PDF konnte nicht heruntergeladen werden. Bitte versuche es erneut.",
+    "limit": "Ein PDF kann bis zu 100 Seiten und 32 MiB Inhalt enthalten. Exportiere die Seiten einzeln."
+  },
+  "loading": "Laden",
+  "cancel": "Abbrechen",
+  "error": "Fehler",
+  "go_back": "Zurück",
+  "open": "Öffnen",
+  "view": "Ansehen",
+  "view_all": "Alle ansehen",
+  "create": "Erstellen",
+  "creating": "Wird erstellt",
+  "update": "Aktualisieren",
+  "updating": "Wird aktualisiert",
+  "save": "Speichern",
+  "saving": "Wird gespeichert",
+  "save_changes": "Änderungen speichern",
+  "saving_changes": "Änderungen werden gespeichert",
+  "rename": "Umbenennen",
+  "renaming": "Wird umbenannt",
+  "delete": "Löschen",
+  "deleting": "Wird gelöscht",
+  "confirm": "Bestätigen",
+  "confirmation": "Bestätigung",
+  "continue": "Weiter",
+  "copy": "Kopieren",
+  "copied": "Kopiert",
+  "or": "oder",
+  "direct_link": "Direkter Link",
+  "errors": {
+    "unknown_error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "invalid_data": "Bitte fülle alle Pflichtfelder korrekt aus.",
+    "invalid_credentials": "Ungültige E-Mail-Adresse oder falsches Passwort. Bitte versuche es erneut.",
+    "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "unknown_user": "Dieser Benutzer existiert nicht.",
+    "unavailable": {
+      "title": "Dienst vorübergehend nicht verfügbar",
+      "description": "Deine Sitzung ist sicher. Bitte versuche es gleich erneut.",
+      "retry": "Erneut versuchen"
+    }
+  },
+  "auth": {
+    "signin_title": "Anmelden, um fortzufahren",
+    "signin_description": "Nutze deine E-Mail-Adresse oder einen anderen Dienst, um fortzufahren",
+    "signup_title": "Konto erstellen",
+    "signup_description": "Fülle die Angaben unten aus, um ein neues Konto zu erstellen",
+    "forgot_title": "Passwort zurücksetzen",
+    "forgot_description": "Gib deine E-Mail-Adresse ein, um einen Bestätigungscode zu erhalten.",
+    "forgot_notice": "Falls die E-Mail-Adresse korrekt ist, erhältst du in Kürze einen Code zum Zurücksetzen.",
+    "verify_title": "Anmeldung bestätigen",
+    "verify_description": "Gib den Bestätigungscode ein, den wir an deine E-Mail-Adresse gesendet haben.",
+    "reset_title": "Neues Passwort festlegen",
+    "reset_description": "Wähle ein neues Passwort, um dein Konto zu schützen.",
+    "reset_success": "Passwort aktualisiert. Sitzungen wurden zurückgesetzt. Du kannst dich jetzt anmelden.",
+    "fields": {
+      "first_name": {
+        "label": "Vorname",
+        "placeholder": "Vornamen eingeben"
+      },
+      "last_name": {
+        "label": "Nachname",
+        "placeholder": "Nachnamen eingeben"
+      },
+      "email": {
+        "label": "E-Mail-Adresse",
+        "placeholder": "E-Mail-Adresse eingeben"
+      },
+      "password": {
+        "label": "Passwort",
+        "placeholder": "Passwort eingeben"
+      },
+      "confirm_password": {
+        "label": "Passwort bestätigen",
+        "placeholder": "Passwort erneut eingeben"
+      },
+      "phone": {
+        "label": "Telefonnummer",
+        "placeholder": "Telefonnummer eingeben"
+      },
+      "preferred_color": {
+        "label": "Bevorzugte Farbe",
+        "description": "Sie wird verwendet, um deine Beiträge hervorzuheben",
+        "option": "Farbe {color}"
+      },
+      "image": {
+        "label": "Profilbild",
+        "placeholder": "Ziehe dein Profilbild hierher",
+        "uploading": "Wird hochgeladen...",
+        "empty": "Hierher ziehen oder klicken zum Hochladen",
+        "preview": "Vorschau",
+        "remove": "Bild entfernen"
+      },
+      "email_code": {
+        "label": "Bestätigungscode",
+        "placeholder": "Code aus deiner E-Mail eingeben"
+      }
+    },
+    "accept_terms": "Ich akzeptiere die Allgemeinen Geschäftsbedingungen",
+    "errors": {
+      "first_name_too_short": "Muss mindestens 1 Zeichen lang sein.",
+      "first_name_too_long": "Darf weniger als 16 Zeichen lang sein.",
+      "last_name_too_short": "Muss mindestens 1 Zeichen lang sein.",
+      "last_name_too_long": "Darf weniger als 16 Zeichen lang sein.",
+      "invalid_email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "email_in_use": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
+      "invalid_email_code": "Ungültiger Bestätigungscode.",
+      "code_expired": "Der Bestätigungscode ist abgelaufen.",
+      "compromised_email_code": "Zu viele Versuche. Fordere einen neuen Code an.",
+      "verification_not_started": "Die Registrierungssitzung ist abgelaufen. Bitte beginne von vorn.",
+      "password_too_short": "Das Passwort muss mindestens 6 Zeichen lang sein.",
+      "password_too_long": "Das Passwort darf weniger als 20 Zeichen lang sein.",
+      "passwords_do_not_match": "Die Passwörter stimmen nicht überein.",
+      "terms_required": "Du musst die Allgemeinen Geschäftsbedingungen akzeptieren.",
+      "invalid_phone": "Bitte gib eine gültige Telefonnummer ein.",
+      "phone_in_use": "Ein Konto mit dieser Telefonnummer existiert bereits.",
+      "invalid_preferred_color": "Bitte gib einen gültigen Hex-Farbcode ein.",
+      "invalid_image": "Bitte lade eine gültige Bild-URL hoch.",
+      "invalid_locale": "Bitte wähle eine gültige Sprache."
+    },
+    "sign_in": "Anmelden",
+    "sign_out": "Abmelden",
+    "sign_up": "Registrieren",
+    "already_have_account": "Hast du bereits ein Konto?",
+    "dont_have_account": "Noch kein Konto?",
+    "forgot_password": "Passwort vergessen?",
+    "abort_registration": "Registrierung abbrechen",
+    "abort_password_reset": "Passwortzurücksetzung abbrechen",
+    "actions": {
+      "resend_code": "Code erneut senden",
+      "send_reset_code": "Code senden",
+      "verify_reset_code": "Code prüfen",
+      "save_new_password": "Neues Passwort speichern"
+    },
+    "providers": {
+      "github": "Mit GitHub anmelden",
+      "google": "Mit Google anmelden"
+    }
+  },
+  "connection": {
+    "status": {
+      "connecting": "Verbindung zum Server wird aufgebaut...",
+      "connected": "Verbunden",
+      "disconnected": "Verbindung verloren, wird neu verbunden..."
+    }
+  },
+  "access_levels": {
+    "private": "Privat",
+    "public_view": "Betrachten",
+    "public_edit": "Bearbeiten"
+  },
+  "member_roles": {
+    "viewer": "Betrachter",
+    "editor": "Bearbeiter",
+    "admin": "Admin"
+  },
+  "members": {
+    "invite_title": "Zur Zusammenarbeit einladen",
+    "invite_description": "Füge Teammitglieder per Benutzername oder E-Mail-Adresse hinzu.",
+    "invite_empty": "Keine Benutzer gefunden",
+    "no_members": "Noch keine Mitglieder. Lade dein Team zur Zusammenarbeit ein!"
+  },
+  "account": "Konto",
+  "profile": "Profil",
+  "settings": {
+    "title": "Einstellungen",
+    "theme": "Design",
+    "language": "Sprache",
+    "description": "Verwalte dein Profil und das Erscheinungsbild von Power Paint.",
+    "themes": {
+      "light": "Helles Design",
+      "dark": "Dunkles Design",
+      "system": "Systemdesign"
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "So sehen dich deine Mitarbeiter auf Boards und in Mitgliederlisten.",
+      "name": "Name",
+      "phone": "Telefon",
+      "save": "Änderungen speichern",
+      "saving": "Wird gespeichert...",
+      "saved": "Profil aktualisiert",
+      "failed": "Profil konnte nicht gespeichert werden. Versuche es erneut."
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "description": "Das Design gilt für dieses Gerät. Die Sprache wird in der Oberfläche und in E-Mails verwendet."
+    },
+    "errors": {
+      "name_too_short": "Gib einen Namen ein",
+      "name_too_long": "Name ist zu lang"
+    }
+  },
+  "user_profile": {
+    "activity": "Zuletzt aktualisierte Boards und Notizbücher",
+    "shared_activity": "Geteilte Boards und Notizbücher",
+    "workspaces": "Meine Arbeitsbereiche",
+    "shared_workspaces": "Geteilte Arbeitsbereiche",
+    "unavailable": "Arbeitsbereiche, Boards und Notizbücher konnten nicht geladen werden.",
+    "joined": "Beigetreten",
+    "cursor_color": "Cursorfarbe",
+    "edit": "Profil bearbeiten",
+    "notFound": {
+      "title": "Profil nicht gefunden",
+      "description": "Der gesuchte Benutzer existiert nicht."
+    }
+  },
+  "resources": {
+    "duplicate": "In meinen persönlichen Arbeitsbereich kopieren",
+    "copyName": "Kopie von {name}",
+    "copyFailed": "Kopie konnte nicht erstellt werden",
+    "home": "Übersicht",
+    "recent": "Zuletzt verwendet",
+    "boards": "Boards",
+    "notebooks": "Notizbücher",
+    "workspaces": "Arbeitsbereiche",
+    "board": "Board",
+    "notebook": "Notizbuch",
+    "workspace": "Arbeitsbereich",
+    "all": "Alle",
+    "allWorkspaces": "Alle Arbeitsbereiche",
+    "allAccess": "Jeder Zugriff",
+    "access": "Zugriff",
+    "type": "Ressourcentyp",
+    "sort": "Sortierung",
+    "owned": "Von mir erstellt",
+    "shared": "Mit mir geteilt",
+    "public": "Öffentlich",
+    "updated": "Zuletzt aktualisiert",
+    "name": "Nach Name",
+    "search": "Nach Name suchen",
+    "filters": "Filter",
+    "reset": "Zurücksetzen",
+    "apply": "Anwenden",
+    "noResults": "Keine Ergebnisse gefunden",
+    "emptyrecent": "Noch keine zuletzt verwendeten Ressourcen",
+    "emptyboards": "Noch keine Boards",
+    "emptynotebooks": "Noch keine Notizbücher",
+    "emptyworkspaces": "Noch keine Arbeitsbereiche",
+    "more": "Mehr laden",
+    "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+    "actions": "Aktionen für {name}",
+    "renameNotebook": "Notizbuch umbenennen",
+    "deleteNotebook": "Notizbuch löschen?",
+    "shareNotebook": "Zugriff auf Notizbuch"
+  },
+  "dashboard": {
+    "title": "Übersicht",
+    "welcome": "Willkommen in deiner Übersicht."
+  },
+  "workspace": {
+    "errors": {
+      "name_too_short": "Der Name muss mindestens 3 Zeichen lang sein",
+      "name_too_long": "Der Name muss weniger als 25 Zeichen lang sein",
+      "invalid_access_level": "Ungültige Zugriffsebene",
+      "invalid_member_role": "Ungültige Mitgliederrolle",
+      "invalid_id": "Ungültiges Format der Arbeitsbereich-ID",
+      "not_found_or_no_access": "Der ausgewählte Arbeitsbereich existiert nicht oder du hast keinen Zugriff",
+      "duplicate_member": "Ein Benutzer kann nur einmal hinzugefügt werden"
+    },
+    "plural": "Arbeitsbereiche",
+    "all": "Alle Arbeitsbereiche",
+    "empty": "Keine verfügbaren Arbeitsbereiche",
+    "settings": "Arbeitsbereich-Einstellungen",
+    "notFound": {
+      "title": "Arbeitsbereich nicht gefunden",
+      "description": "Der gesuchte Arbeitsbereich existiert nicht oder ist nicht zugänglich."
+    },
+    "create": {
+      "action": "Erstellen",
+      "title": "Neuen Arbeitsbereich erstellen",
+      "description": "Gib die Details für den neuen Arbeitsbereich ein.",
+      "inputLabel": "Name des Arbeitsbereichs",
+      "inputPlaceholder": "Arbeitsbereichsnamen eingeben"
+    },
+    "rename": {
+      "action": "Umbenennen",
+      "title": "Arbeitsbereich umbenennen",
+      "description": "Möchtest du diesen Arbeitsbereich wirklich umbenennen?",
+      "inputLabel": "Name des Arbeitsbereichs",
+      "inputPlaceholder": "Neuen Arbeitsbereichsnamen eingeben"
+    },
+    "share": {
+      "action": "Teilen",
+      "title": "Arbeitsbereich teilen und Zugriff einrichten",
+      "description": "Lege die Zugriffsrechte für diesen Arbeitsbereich und seine Inhalte fest.",
+      "access_level": {
+        "private_description": "Nur eingeladene Mitglieder haben Zugriff.",
+        "public_view_description": "Jeder mit dem direkten Link kann ansehen.",
+        "public_edit_description": "Jeder mit dem direkten Link kann ansehen und bearbeiten."
+      }
+    },
+    "delete": {
+      "action": "Löschen",
+      "title": "Arbeitsbereich löschen",
+      "description": "Möchtest du diesen Arbeitsbereich wirklich löschen?",
+      "warning": "Warnung",
+      "warningDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Alle mit diesem Arbeitsbereich verknüpften Daten werden dauerhaft gelöscht.",
+      "inputLabel": "Zur Bestätigung gib „{workspaceName}“ in das Feld unten ein:",
+      "inputPlaceholder": "Arbeitsbereichsnamen eingeben"
+    },
+    "load_more": "Mehr anzeigen"
+  },
+  "syncError": "Offline-Änderungen wurden noch nicht synchronisiert. Versuche es online erneut.",
+  "recoveryDescription": "Eine Seite wurde an anderer Stelle gelöscht. Deine lokale Arbeit ist erhalten und kann als Kopie wiederhergestellt werden.",
+  "recoverCopy": "Als Kopie wiederherstellen",
+  "offlineNotebook": "Zum Erstellen eines Notizbuchs ist eine Verbindung erforderlich",
+  "offlinePageDelete": "Zum Löschen von Seiten ist eine Verbindung erforderlich",
+  "recoverPageDescription": "„{title}“ wurde gelöscht. Du kannst deine lokalen Änderungen auf einer neuen Seite wiederherstellen.",
+  "recoverPageCopy": "Kopie wiederherstellen",
+  "notebookSyncPending": "Einige Änderungen sind noch auf diesem Gerät gespeichert und warten auf die Synchronisierung.",
+  "history": "Versionsverlauf",
+  "versionName": "Versionsname",
+  "createVersion": "Aktuelle Version benennen",
+  "automaticVersion": "Automatischer Schnappschuss",
+  "namedVersion": "Benannte Version",
+  "versionPreview": "Versionsvorschau",
+  "closeVersionPreview": "Versionsvorschau schließen",
+  "historyBlockChanged": "Block geändert",
+  "restoreVersion": "Version wiederherstellen",
+  "offlineHistory": "Verlauf und Wiederherstellung erfordern eine Verbindung",
+  "revisionConflict": "Die Seite wurde geändert. Prüfe die neueste Revision und versuche es erneut.",
+  "closeHistory": "Verlauf schließen",
+  "comments": "Kommentare",
+  "comment": "Kommentar",
+  "fragmentComments": "Fragmente · {count}",
+  "pageComments": "Seite · {count}",
+  "commentInput": "Kommentar schreiben",
+  "sendComment": "Senden",
+  "library": {
+    "trash": "Papierkorb",
+    "invitations": "Einladungen",
+    "favorites": "Favoriten",
+    "history": "Verlauf",
+    "commands": "Befehle",
+    "save": "Zu Favoriten hinzufügen",
+    "remove": "Aus Favoriten entfernen",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "retry": "Erneut versuchen",
+    "loading": "Laden…",
+    "error": "Änderungen konnten nicht gespeichert werden",
+    "empty": "Keine Treffer",
+    "noFavorites": "Noch keine Favoriten",
+    "noHistory": "Noch keine Aufrufe",
+    "more": "Mehr anzeigen",
+    "close": "Schließen",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "placeholder": "Board, Notizbuch oder Befehl finden",
+    "results": "Ressourcen",
+    "notifications": "Benachrichtigungen",
+    "description": "Wähle, welche Ereignisse in deinem Posteingang erscheinen.",
+    "mentions": "Erwähnungen in Kommentaren",
+    "replies": "Antworten im Thread"
+  },
+  "materials": {
+    "workspaceBlocked": "Dieser Arbeitsbereich enthält Boards im Papierkorb. Ihre Eigentümer müssen sie zuerst wiederherstellen.",
+    "trashNotice": "Das Notizbuch „{name}“ wird in den Papierkorb verschoben. Sein Eigentümer kann es über die Übersicht wiederherstellen.",
+    "done": {
+      "move": "Inhalt verschoben",
+      "invite": "Einladung gesendet",
+      "accept": "Einladung angenommen",
+      "dismiss": "Einladung geschlossen",
+      "restore": "Inhalt wiederhergestellt"
+    },
+    "move": "Verschieben",
+    "invite": "Einladen",
+    "close": "Schließen",
+    "incoming": "Eingehend",
+    "outgoing": "Gesendet",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "cancel": "Widerrufen",
+    "restore": "Wiederherstellen",
+    "noInvitations": "Noch keine Einladungen",
+    "noTrash": "Der Papierkorb ist leer",
+    "error": "Aktion fehlgeschlagen. Aktualisiere die Seite und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "loading": "Laden…",
+    "warning": "Mitglieder des bisherigen Arbeitsbereichs verlieren möglicherweise den Zugriff. Mitglieder des neuen Arbeitsbereichs erhalten Zugriff. Direkter und öffentlicher Zugriff bleiben unverändert.",
+    "viewer": "Nach dem Annehmen kann der Empfänger diesen Inhalt ansehen.",
+    "person": "Name oder E-Mail-Adresse",
+    "area": "Arbeitsbereich",
+    "noAreas": "Keine anderen verfügbaren Arbeitsbereiche",
+    "noPeople": "Keine Benutzer gefunden"
+  },
+  "inbox": {
+    "label": "Benachrichtigungen, ungelesen {count}",
+    "title": "Benachrichtigungen",
+    "unread": "Ungelesen",
+    "reply": "Neue Antwort in einer Diskussion",
+    "mention": "Du wurdest erwähnt",
+    "empty": "Noch keine Benachrichtigungen",
+    "hint": "Nutze @name, um ein Notizbuchmitglied zu erwähnen"
+  },
+  "signInToComment": "Zum Kommentieren anmelden",
+  "deletedFragment": "Ursprüngliches Fragment wurde gelöscht",
+  "resolve": "Erledigen",
+  "reopen": "Wieder öffnen",
+  "resolvedComments": "Erledigt · {count}",
+  "noComments": "Noch keine Kommentare",
+  "selectTextToComment": "Markiere Text, um einen Fragmentkommentar zu starten",
+  "closeComments": "Kommentare schließen",
+  "reply": "Antworten",
+  "collaboration": {
+    "activeUsers": "Aktive Benutzer",
+    "editingHere": "Bearbeitet hier"
+  },
+  "notebook": {
+    "plural": "Notizbücher",
+    "history": "Versionsverlauf",
+    "errors": {
+      "name_too_short": "Der Name muss mindestens 3 Zeichen lang sein",
+      "name_too_long": "Der Name muss weniger als 25 Zeichen lang sein",
+      "invalid_member_role": "Ungültige Mitgliederrolle",
+      "duplicate_member": "Ein Benutzer kann nur einmal hinzugefügt werden",
+      "page_title_too_long": "Der Seitentitel darf höchstens 100 Zeichen lang sein",
+      "invalid_operation_id": "Ungültige Vorgangs-ID"
+    },
+    "create": {
+      "title": "Neues Notizbuch erstellen",
+      "description": "Erstelle ein gemeinsames Notizbuch in diesem Arbeitsbereich.",
+      "nameInputLabel": "Name des Notizbuchs",
+      "nameInputPlaceholder": "Notizbuchnamen eingeben"
+    },
+    "page": {
+      "untitled": "Ohne Titel",
+      "searchPlaceholder": "Seite finden",
+      "searchLabel": "Seiten durchsuchen",
+      "list": "Seiten",
+      "empty": "Keine Seiten gefunden",
+      "emptyNotebook": "Dieses Notizbuch hat noch keine Seiten.",
+      "create": "Neue Seite",
+      "createFirst": "Erste Seite erstellen",
+      "settings": "Seiteneinstellungen",
+      "moveUp": "Seite nach oben verschieben",
+      "moveDown": "Seite nach unten verschieben",
+      "delete": "Seite löschen",
+      "confirmDelete": "Löschen bestätigen"
+    },
+    "editor": {
+      "selectedPages": "Ausgewählte Seiten",
+      "downloadPages": "PDF herunterladen ({count})",
+      "textWidth": "Textbreite",
+      "narrow": "Schmal",
+      "wide": "Breit",
+      "blockActions": "Blockaktionen",
+      "upBlock": "Nach oben verschieben",
+      "downBlock": "Nach unten verschieben",
+      "copyBlock": "Duplizieren",
+      "removeBlock": "Block löschen",
+      "transform": "Umwandeln in",
+      "heading3": "Überschrift 3",
+      "themeAction": "Design wechseln",
+      "pdfAction": "PDF exportieren",
+      "newBoardAction": "Board erstellen",
+      "newBookAction": "Notizbuch erstellen",
+      "tableMenu": "Tabellenaktionen",
+      "addRowBefore": "Zeile oberhalb einfügen",
+      "addRowAfter": "Zeile unterhalb einfügen",
+      "deleteRow": "Zeile löschen",
+      "addColumnBefore": "Spalte links einfügen",
+      "addColumnAfter": "Spalte rechts einfügen",
+      "deleteColumn": "Spalte löschen",
+      "toggleHeaderRow": "Kopfzeile umschalten",
+      "deleteTable": "Tabelle löschen",
+      "trashPages": "Gelöschte Seiten",
+      "restorePage": "Wiederherstellen",
+      "noDeleted": "Keine gelöschten Seiten",
+      "previousMatch": "Vorheriger Treffer",
+      "nextMatch": "Nächster Treffer",
+      "matchCount": "{index} von {total}",
+      "closeSearch": "Suche schließen",
+      "content": "Inhalt der Notizbuchseite",
+      "formula": "Formel",
+      "outline": "Gliederung",
+      "outlineEmpty": "Auf dieser Seite gibt es noch keine Überschriften",
+      "closeOutline": "Gliederung schließen",
+      "pin": "Gliederung anheften",
+      "format": "Auswahl formatieren",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstreichen",
+      "strike": "Durchgestrichen",
+      "link": "Link",
+      "linkSearch": "URL, Board oder Notizbuch",
+      "backlinks": "Backlinks",
+      "noBacklinks": "Noch keine Backlinks",
+      "closeBacklinks": "Backlinks schließen",
+      "apply": "Anwenden",
+      "comment": "Kommentar",
+      "insert": "Block einfügen",
+      "paragraph": "Absatz",
+      "heading": "Überschrift",
+      "bulletList": "Aufzählung",
+      "orderedList": "Nummerierte Liste",
+      "taskList": "Aufgabenliste",
+      "quote": "Zitat",
+      "divider": "Trennlinie",
+      "table": "Tabelle",
+      "codeBlock": "Codeblock",
+      "inlineMath": "Inline-Formel",
+      "blockMath": "Blockformel",
+      "image": "Bild (bis zu 4 MB)",
+      "file": "Datei (bis zu 4 MB)",
+      "uploadInput": "Datei hochladen",
+      "uploading": "Datei wird hochgeladen",
+      "uploadError": "Hochladen fehlgeschlagen. Du kannst es erneut versuchen.",
+      "offlineFiles": "Neue Dateien erfordern eine Verbindung",
+      "retryUpload": "Hochladen wiederholen",
+      "connecting": "Verbindung wird hergestellt",
+      "synced": "Synchronisiert",
+      "disconnected": "Getrennt",
+      "denied": "Zugriff verweigert",
+      "parent": "Übergeordnete Seite",
+      "root": "Oberste Ebene",
+      "pageTitle": "Seitentitel"
+    }
+  },
+  "board": {
+    "errors": {
+      "name_too_short": "Der Name muss mindestens 3 Zeichen lang sein",
+      "name_too_long": "Der Name muss weniger als 25 Zeichen lang sein",
+      "invalid_member_role": "Ungültige Mitgliederrolle",
+      "duplicate_member": "Ein Benutzer kann nur einmal hinzugefügt werden"
+    },
+    "context_menu": {
+      "copy": "Kopieren",
+      "copy_as_png": "Als PNG kopieren",
+      "copy_as_jpeg": "Als JPEG kopieren",
+      "export_as_png": "Als PNG exportieren",
+      "export_as_jpeg": "Als JPEG exportieren",
+      "paste": "Einfügen",
+      "duplicate": "Duplizieren",
+      "group": "Gruppieren",
+      "ungroup": "Gruppierung aufheben",
+      "bring_to_front": "In den Vordergrund bringen",
+      "bring_forward": "Eine Ebene nach vorn",
+      "send_backward": "Eine Ebene nach hinten",
+      "send_to_back": "In den Hintergrund senden",
+      "delete": "Löschen"
+    },
+    "plural": "Boards",
+    "all": "Alle Boards",
+    "personal": "Persönliche Boards",
+    "empty": "Keine verfügbaren Boards",
+    "settings": "Board-Einstellungen",
+    "preferences": {
+      "export": "{format} speichern",
+      "export_error": "Board konnte nicht exportiert werden. Prüfe, ob das Board Inhalte hat und alle Bilder geladen sind.",
+      "title": "Einstellungen",
+      "show_cursors": "Cursor anzeigen",
+      "show_offscreen_cursors": "Cursoren außerhalb des Bildschirms anzeigen"
+    },
+    "notFound": {
+      "title": "Board nicht gefunden",
+      "description": "Das gesuchte Board existiert nicht oder ist nicht zugänglich."
+    },
+    "create": {
+      "action": "Erstellen",
+      "title": "Neues Board erstellen",
+      "description": "Gib die Details für das neue Board ein.",
+      "nameInputLabel": "Name des Boards",
+      "nameInputPlaceholder": "Boardnamen eingeben",
+      "workspaceInputLabel": "Arbeitsbereich",
+      "workspaceInputPlaceholder": "Arbeitsbereich auswählen"
+    },
+    "rename": {
+      "action": "Umbenennen",
+      "title": "Board umbenennen",
+      "description": "Möchtest du dieses Board wirklich umbenennen?",
+      "inputLabel": "Name des Boards",
+      "inputPlaceholder": "Neuen Boardnamen eingeben"
+    },
+    "share": {
+      "action": "Teilen",
+      "title": "Board teilen und Zugriff einrichten",
+      "description": "Lege die Zugriffsrechte für dieses Board fest.",
+      "tabs": {
+        "share": "Teilen",
+        "export": "Export"
+      },
+      "access_level": {
+        "private_description": "Nur eingeladene Mitglieder haben Zugriff.",
+        "public_view_description": "Jeder mit dem direkten Link kann ansehen.",
+        "public_edit_description": "Jeder mit dem direkten Link kann ansehen und bearbeiten."
+      },
+      "export_coming_soon": "Bald verfügbar!"
+    },
+    "delete": {
+      "action": "Löschen",
+      "title": "Board löschen",
+      "description": "Möchtest du dieses Board wirklich löschen?",
+      "warning": "Warnung",
+      "warningDescription": "Das Board wird in den Papierkorb verschoben. Sein Eigentümer kann es über die Übersicht wiederherstellen.",
+      "inputLabel": "Zur Bestätigung gib „{boardName}“ in das Feld unten ein:",
+      "inputPlaceholder": "Boardnamen eingeben"
+    }
+  },
+  "guestNameParts": {
+    "Swift": "Flinker",
+    "Silent": "Leiser",
+    "Brave": "Tapferer",
+    "Clever": "Kluger",
+    "Mighty": "Starker",
+    "Lion": "Löwe",
+    "Eagle": "Adler",
+    "Wolf": "Wolf",
+    "Tiger": "Tiger",
+    "Bear": "Bär"
+  },
+  "toolbar": {
+    "tools": {
+      "select": "Auswählen",
+      "hand": "Hand",
+      "rect": "Rechteck",
+      "circle": "Kreis",
+      "draw": "Zeichnen",
+      "text": "Text",
+      "image": "Bild",
+      "eraser": "Radierer"
+    },
+    "zoom": {
+      "in": "Vergrößern",
+      "out": "Verkleinern",
+      "reset": "Zoom zurücksetzen",
+      "fit": "An Inhalt anpassen"
+    },
+    "history": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "sidebar": {
+      "backgroundColor": "Hintergrundfarbe der Fläche",
+      "hexCode": "Hex-Code",
+      "grouping": "Gruppierung",
+      "order": "Reihenfolge",
+      "groups": "Gruppen",
+      "group": "Gruppieren",
+      "ungroup": "Gruppierung aufheben",
+      "groups_empty": "Noch keine Gruppen",
+      "bring_to_front": "In den Vordergrund bringen",
+      "bring_forward": "Eine Ebene nach vorn",
+      "send_backward": "Eine Ebene nach hinten",
+      "send_to_back": "In den Hintergrund senden",
+      "position": "Position",
+      "size": "Größe",
+      "rotation": "Drehung",
+      "rotation_ccw": "Gegen den Uhrzeigersinn drehen",
+      "rotation_reset": "Zurücksetzen",
+      "rotation_reset_tooltip": "Drehung zurücksetzen",
+      "rotation_cw": "Im Uhrzeigersinn drehen",
+      "appearance": "Darstellung",
+      "opacity": "Deckkraft",
+      "text": "Text",
+      "font": "Schriftart",
+      "align_left": "Linksbündig",
+      "align_center": "Zentriert",
+      "align_right": "Rechtsbündig",
+      "align_justify": "Blocksatz",
+      "align_top": "Oben ausrichten",
+      "align_middle": "Vertikal zentrieren",
+      "align_bottom": "Unten ausrichten",
+      "fill": "Füllung",
+      "fill_none": "Keine",
+      "fill_solid": "Einfarbig",
+      "fill_gradient": "Verlauf",
+      "gradient_linear": "Linear",
+      "gradient_radial": "Radial",
+      "gradient_angle": "Verlaufswinkel",
+      "stroke": "Kontur",
+      "stroke_solid": "Durchgehend",
+      "stroke_dashed": "Gestrichelt",
+      "stroke_dash_dotted": "Strichpunkt",
+      "multipleSelected": "{count} Elemente ausgewählt",
+      "delete": "Auswahl löschen"
+    }
+  },
+  "email": {
+    "signup": {
+      "subject": "Bestätige deine E-Mail-Adresse",
+      "greeting": "Hallo, {name}!",
+      "message": "Danke, dass du dich bei Power Paint registriert hast! Bitte bestätige deine E-Mail-Adresse, indem du den Bestätigungscode eingibst.",
+      "closing": "Wenn du diese E-Mail nicht angefordert hast, ist alles in Ordnung - du kannst sie einfach ignorieren.",
+      "rights": "© {year} Power Paint. Alle Rechte vorbehalten."
+    },
+    "reset": {
+      "subject": "Passwort zurücksetzen",
+      "greeting": "Hallo, {name}!",
+      "message": "Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Verwende den folgenden Bestätigungscode, um fortzufahren.",
+      "warning": "Wenn du kein Zurücksetzen des Passworts angefordert hast, ignoriere diese E-Mail bitte oder wende dich an den Support.",
+      "rights": "© {year} Power Paint. Alle Rechte vorbehalten."
+    }
+  },
+  "help_dialog": {
+    "trigger_title": "Hilfe und Tastenkürzel",
+    "title": "Hilfe und Tastenkürzel",
+    "description": "Übersicht aller Tastenkürzel und Hauptfunktionen",
+    "tools": "Werkzeuge",
+    "tool_select": "Auswählen",
+    "tool_hand": "Hand",
+    "tool_rect": "Rechteck",
+    "tool_circle": "Kreis",
+    "tool_draw": "Zeichnen",
+    "tool_eraser": "Radierer",
+    "tool_text": "Text",
+    "actions": "Aktionen",
+    "action_copy": "Kopieren",
+    "action_paste": "Einfügen",
+    "action_duplicate": "Duplizieren",
+    "action_delete": "Auswahl löschen",
+    "action_undo": "Rückgängig",
+    "action_redo": "Wiederholen",
+    "canvas": "Steuerung der Fläche",
+    "canvas_zoom": "Zoom",
+    "canvas_pan": "Verschieben",
+    "canvas_context_menu": "Kontextmenü",
+    "canvas_multi_select": "Mehrfachauswahl",
+    "features": "Funktionen",
+    "feature_smart_copy": "Intelligentes Kopieren",
+    "feature_export": "Auswahl exportieren",
+    "feature_multiplayer": "Mehrbenutzermodus",
+    "feature_smart_navigation": "Intelligente Navigation",
+    "keys_mouse_wheel": "Mausrad",
+    "keys_lmb": "Linke Maustaste",
+    "keys_rmb": "Rechte Maustaste",
+    "label_or": "oder"
+  },
+  "Landing": {
+    "Hero": {
+      "title": "Power Paint",
+      "description": "Eine grenzenlose Whiteboard-Fläche für die Zusammenarbeit. Zeichne, plane und verwirkliche Ideen gemeinsam mit deinem Team in Echtzeit.",
+      "start_free": "Kostenlos starten"
+    },
+    "Features": {
+      "infinite_canvas_title": "Grenzenlose Fläche",
+      "infinite_canvas_description": "Arbeite auf einer Fläche, die niemals endet.",
+      "multiplayer_title": "Mehrbenutzermodus",
+      "multiplayer_description": "Arbeitet gemeinsam und seht jede Cursorbewegung eurer Kollegen.",
+      "custom_tools_title": "Eigene Werkzeuge",
+      "custom_tools_description": "Erstelle und nutze deine eigenen Zeichenwerkzeuge.",
+      "role_system_title": "Rollensystem",
+      "role_system_description": "Verwalte Zugriff und Benutzerberechtigungen.",
+      "open_source_title": "Open Source",
+      "open_source_description": "Nutze und verbessere den quelloffenen Code.",
+      "cloud_storage_title": "Cloud-Speicher",
+      "cloud_storage_description": "Speichere deine Arbeit in der Cloud und greife von überall darauf zu."
+    },
+    "feature_cards": {
+      "return_to_focus": "Zurück zum Fokus",
+      "return_to_focus_desc": "Springe zurück an die richtige Stelle auf der Fläche, wenn du dich beim Zoomen oder Verschieben verloren hast.",
+      "smart_eraser": "Intelligenter Radierer",
+      "smart_eraser_desc": "Entferne Pinselstriche mit einer Bewegung oder halte Alt gedrückt, um die Auswahl schnell ohne Unterbrechung zu löschen.",
+      "role_based_access": "Zugriff nach Rollen",
+      "role_based_access_desc": "Lege ohne komplizierte Einstellungen fest, wer das Board ansehen, bearbeiten oder verwalten kann.",
+      "collaborative_editing": "Gemeinsames Bearbeiten",
+      "collaborative_editing_desc": "Lass mehrere Personen gleichzeitig arbeiten, ohne dass sie sich gegenseitig in die Quere kommen.",
+      "more_than_board": "Mehr als nur ein Board für jede Aufgabe",
+      "more_than_board_desc": "Nutze erweiterte Möglichkeiten - von Echtzeit-Zusammenarbeit und flexiblem Bearbeiten bis hin zu Zugriffskontrolle und weiteren Werkzeugen für jeden Arbeitsablauf."
+    },
+    "Comparison": {
+      "why_title": "Warum Power Paint?",
+      "why_desc": "Vergleiche uns mit anderen beliebten Lösungen auf dem Markt.",
+      "headers": {
+        "analog": "Alternative",
+        "drawback": "Nachteil",
+        "advantage": "Vorteil"
+      },
+      "excalidraw": {
+        "drawback": "Kein Rollenmodell",
+        "advantage": "Volle Kontrolle über die Sitzung"
+      },
+      "drawio": {
+        "drawback": "Langsame Synchronisierung",
+        "advantage": "Sofortige Synchronisierung"
+      },
+      "figma": {
+        "drawback": "Proprietär",
+        "advantage": "Open Source und anpassbar"
+      },
+      "doubt_title": "Noch unsicher?",
+      "doubt_desc": "Hier ist ein detaillierter Vergleich der wichtigsten Funktionen von Power Paint mit anderen Werkzeugen.",
+      "col_feature": "Funktion",
+      "features": {
+        "quick_sketches": "Schnelle Skizzen und Ideen",
+        "real_time": "Gemeinsames Bearbeiten in Echtzeit",
+        "distributed": "Arbeiten in verteilten Teams",
+        "access_control": "Zugriffskontrolle (Rollen, Berechtigungen)",
+        "self_hosted": "Self-Hosting-Bereitstellung",
+        "education": "Einsatz in Bildung und Unterricht",
+        "brainstorming": "Brainstorming und Whiteboard-Sitzungen"
+      }
+    },
+    "CTA": {
+      "ready_title": "Bereit loszulegen?",
+      "ready_desc": "Schließe dich Tausenden von Teams an, die Power Paint bereits nutzen, um ihre Ideen sichtbar zu machen.",
+      "start_free": "Kostenlos starten"
+    }
+  }
+}

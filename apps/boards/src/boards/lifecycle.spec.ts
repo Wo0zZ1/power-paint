@@ -1,0 +1,29 @@
+import { BoardRepository } from './board.repository'
+
+test('Принятие приглашения ограничено получателем и не снижает прежнюю роль',async()=>{
+ const deleteMany=jest.fn().mockResolvedValue({count:1})
+ const createMany=jest.fn()
+ const tx={boardTrash:{findUnique:async()=>null},boardInvitation:{findFirst:jest.fn().mockResolvedValue({resourceId:'id',senderId:'owner'}),deleteMany},boardMember:{createMany},$queryRaw:jest.fn().mockResolvedValue([{owner_id:'owner'}])}
+ const repository=new BoardRepository({client:{$transaction:async (run:Function)=>run(tx)}} as never)
+ await repository.accept('invite','actor')
+ expect(deleteMany).toHaveBeenCalledWith({where:{id:'invite',recipientId:'actor'}})
+ expect(createMany).toHaveBeenCalledWith({data:{boardId:'id',userId:'actor',role:'viewer'},skipDuplicates:true})
+})
+
+const update = jest.fn()
+const findMany = jest.fn()
+const repo = new BoardRepository({client:{ board: {update,findMany} }} as never)
+
+test('Корзина скрывает материал до ограничения выдачи',async()=>{
+ await repo.findMany({where:{ownerId:'owner'},take:6,orderBy:{updatedAt:'desc'}})
+ expect(findMany).toHaveBeenCalledWith(expect.objectContaining({where:{ownerId:'owner',trash:null},take:6}))
+})
+
+test('Удаление сохраняет данные, перенос и восстановление проверяют владельца при записи',async()=>{
+ await repo.remove('id','owner')
+ expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:null},data:{trash:{create:{}}}}))
+ await repo.move('id','owner','area')
+ expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:null},data:{workspaceId:'area'}}))
+ await repo.restore('id','owner')
+ expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:{isNot:null}},data:{trash:{delete:true}}}))
+})

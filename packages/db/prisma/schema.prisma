@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["auth", "users", "boards", "collab"]
+  schemas  = ["auth", "users", "boards", "collab", "notebooks"]
 }
 
 // Границы схем совпадают с границами сервисов. Внешних ключей через границу нет:
@@ -105,6 +105,21 @@ model SignupVerification {
   @@schema("auth")
 }
 
+model LibraryEntry {
+  userId     String    @map("user_id")
+  kind       String
+  resourceId String    @map("resource_id")
+  favorite   Boolean   @default(false)
+  pinned     Boolean   @default(false)
+  savedAt    DateTime? @map("saved_at")
+  openedAt   DateTime? @map("opened_at")
+
+  @@id([userId, kind, resourceId])
+  @@index([userId, openedAt])
+  @@map("library_entry")
+  @@schema("users")
+}
+
 model Profile {
   userId String  @id @map("user_id")
   name   String
@@ -150,6 +165,8 @@ model Workspace {
 }
 
 model Board {
+  trash BoardTrash?
+  invitations BoardInvitation[]
   id           String      @id @default(uuid())
   name         String
   workspaceId  String      @map("workspace_id")
@@ -166,6 +183,30 @@ model Board {
   members BoardMember[]
 
   @@map("board")
+  @@schema("boards")
+}
+
+model BoardTrash {
+  resourceId String @id @map("resource_id")
+  deletedAt DateTime @default(now()) @map("deleted_at")
+  resource Board @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@map("board_trash")
+  @@schema("boards")
+}
+
+model BoardInvitation {
+  id String @id @default(uuid())
+  resourceId String @map("resource_id")
+  senderId String @map("sender_id")
+  recipientId String @map("recipient_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  resource Board @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, recipientId])
+  @@index([recipientId])
+  @@index([senderId])
+  @@map("board_invitation")
   @@schema("boards")
 }
 
@@ -193,12 +234,214 @@ model WorkspaceMember {
   @@schema("boards")
 }
 
+model Notebook {
+  trash NotebookTrash?
+  invitations NotebookInvitation[]
+  id          String               @id @default(uuid())
+  workspaceId String               @map("workspace_id")
+  ownerId     String               @map("owner_id")
+  name        String
+  accessLevel NotebookAccessLevel  @default(private) @map("access_level")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  members    NotebookMember[]
+  pages      NotebookPage[]
+  operations NotebookPageOperation[]
+
+  @@index([workspaceId])
+  @@map("notebook")
+  @@schema("notebooks")
+}
+
+model NotebookTrash {
+  resourceId String @id @map("resource_id")
+  deletedAt DateTime @default(now()) @map("deleted_at")
+  resource Notebook @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@map("notebook_trash")
+  @@schema("notebooks")
+}
+
+model NotebookInvitation {
+  id String @id @default(uuid())
+  resourceId String @map("resource_id")
+  senderId String @map("sender_id")
+  recipientId String @map("recipient_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  resource Notebook @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, recipientId])
+  @@index([recipientId])
+  @@index([senderId])
+  @@map("notebook_invitation")
+  @@schema("notebooks")
+}
+
+model NotebookMember {
+  notebookId String             @map("notebook_id")
+  userId     String             @map("user_id")
+  role       NotebookMemberRole
+
+  notebook Notebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+
+  @@id([notebookId, userId])
+  @@map("notebook_member")
+  @@schema("notebooks")
+}
+
+model NotebookPage {
+  id         String    @id @default(uuid())
+  parentId   String?   @map("parent_id")
+  parent     NotebookPage? @relation("PageTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children   NotebookPage[] @relation("PageTree")
+  notebookId String    @map("notebook_id")
+  title      String
+  position   Float
+  revision   Int       @default(1)
+  createdBy  String    @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  notebook   Notebook                @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  operations NotebookPageOperation[]
+  versions   PageVersion[]
+  versionJob VersionJob?
+  notifications CommentNotification[]
+  attachments Attachment[]
+
+  @@index([notebookId, position])
+  @@index([parentId])
+  @@map("notebook_page")
+  @@schema("notebooks")
+}
+
+model VersionJob {
+  pageId       String    @id @map("page_id")
+  sequence     BigInt    @default(0)
+  firstChange  DateTime? @map("first_change") @db.Timestamptz(3)
+  lastChange   DateTime? @map("last_change") @db.Timestamptz(3)
+  nextChange   DateTime? @map("next_change") @db.Timestamptz(3)
+  availableAt  DateTime? @map("available_at") @db.Timestamptz(3)
+  ignoreBefore DateTime? @map("ignore_before") @db.Timestamptz(3)
+  userId       String?   @map("user_id")
+  lease        String?
+  attempts     Int       @default(0)
+  page         NotebookPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([availableAt])
+  @@map("version_job")
+  @@schema("notebooks")
+}
+
+model PageChangeEvent {
+  sequence    BigInt   @id @default(autoincrement())
+  pageId      String   @map("page_id")
+  userId      String?  @map("user_id")
+  persistedAt DateTime @default(now()) @map("persisted_at") @db.Timestamptz(3)
+  availableAt DateTime @default(now()) @map("available_at") @db.Timestamptz(3)
+  attempts    Int      @default(0)
+
+  @@index([availableAt])
+  @@index([pageId, sequence])
+  @@map("page_change_event")
+  @@schema("collab")
+}
+
+model NotificationSettings {
+  userId   String  @id @map("user_id")
+  mentions Boolean @default(true)
+  replies  Boolean @default(true)
+
+  @@map("notification_settings")
+  @@schema("notebooks")
+}
+
+model CommentNotification {
+  id          String    @id @default(uuid())
+  pageId      String    @map("page_id")
+  threadId    String    @map("thread_id")
+  messageId   String    @map("message_id")
+  recipientId String    @map("recipient_id")
+  kind        String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  readAt      DateTime? @map("read_at")
+  page        NotebookPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, messageId, recipientId])
+  @@index([recipientId, createdAt])
+  @@map("comment_notification")
+  @@schema("notebooks")
+}
+
+model PageVersion {
+  id        String          @id @default(uuid())
+  pageId    String          @map("page_id")
+  type      PageVersionType
+  name      String?
+  createdBy String          @map("created_by")
+  createdAt DateTime        @default(now()) @map("created_at")
+  state     Bytes
+
+  page NotebookPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, createdAt, id])
+  @@index([type, createdAt])
+  @@map("page_version")
+  @@schema("notebooks")
+}
+
+model Attachment {
+  id              String   @id @default(uuid())
+  pageId          String   @map("page_id")
+  providerFileKey String   @map("provider_file_key")
+  verified        Boolean  @default(false)
+  name            String
+  mimeType        String   @map("mime_type")
+  size            Int
+  uploadedBy      String   @map("uploaded_by")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  page NotebookPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, createdAt])
+  @@map("attachment")
+  @@schema("notebooks")
+}
+
+model NotebookPageOperation {
+  operationId String   @id @map("operation_id")
+  notebookId  String   @map("notebook_id")
+  pageId      String?  @map("page_id")
+  result      Json
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  notebook Notebook      @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  page     NotebookPage? @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@map("notebook_page_operation")
+  @@schema("notebooks")
+}
+
+enum PageVersionType {
+  automatic
+  named
+
+  @@schema("notebooks")
+}
+
 model yjs_documents {
+  copy_check_at DateTime? @db.Timestamptz(6)
   document_name String   @id
+  links         String[] @default([])
   state         Bytes
   created_at    DateTime @default(now()) @db.Timestamptz(6)
   updated_at    DateTime @default(now()) @db.Timestamptz(6)
 
+  @@index([links], type: Gin)
+  @@index([copy_check_at])
   @@schema("collab")
 }
 
@@ -239,4 +482,20 @@ enum WorkspaceType {
   team
 
   @@schema("boards")
+}
+
+enum NotebookAccessLevel {
+  private
+  public_view
+  public_edit
+
+  @@schema("notebooks")
+}
+
+enum NotebookMemberRole {
+  viewer
+  editor
+  admin
+
+  @@schema("notebooks")
 }

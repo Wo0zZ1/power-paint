@@ -2,9 +2,11 @@
 
 import type { SessionUser } from "@power-paint/contracts";
 import { NextIntlClientProvider } from "next-intl";
+import { useEffect } from "react";
 
 import { getMessageFallback } from "@/shared/i18n";
 import { SessionProvider } from "@/shared/session";
+import { setOfflineActor } from "@/shared/session/offlineActor";
 import { Toaster } from "@/shared/ui/sonner";
 import { TooltipProvider } from "@/shared/ui/tooltip";
 
@@ -26,6 +28,10 @@ export function ClientProviders({
   messages,
   timeZone,
 }: ClientProvidersProps) {
+  useEffect(() => {
+    if (navigator.onLine) setOfflineActor(user?.id ?? null);
+  }, [user]);
+
   return (
     <SessionProvider user={user}>
       <NextIntlClientProvider

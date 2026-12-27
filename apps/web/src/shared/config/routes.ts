@@ -3,6 +3,8 @@ export const ROUTES = {
   PROFILE: (uuid?: string) => `/profiles/${uuid}` as const,
   SETTINGS: "/settings",
   BOARD: (boardId: string) => `/boards/${boardId}` as const,
+  NOTEBOOK: (notebookId: string, pageId?: string) =>
+    `/notebooks/${notebookId}${pageId ? `?page=${pageId}` : ""}` as const,
   DASHBOARD: {
     ROOT: "/dashboard",
     WORKSPACES: `/dashboard/workspaces`,

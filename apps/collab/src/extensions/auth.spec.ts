@@ -42,6 +42,18 @@ describe("onAuthenticate", () => {
     expect(url.searchParams.get("userId")).toBe("user-1");
   });
 
+  test("Спрашивает у notebooks доступ к странице тетради", async () => {
+    const fetchMock = respondWith("VIEWER");
+    const pageId = crypto.randomUUID();
+
+    await expect(authenticate(`notebook-page:${pageId}`, "user-1")).resolves.toEqual({
+      accessRole: "VIEWER",
+      userId: "user-1",
+    });
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(url.pathname).toBe(`/internal/notebook-pages/${pageId}/access`);
+  });
+
   test("Зависший boards не должен держать подключение - по тайм-ауту отказ", async () => {
     jest.spyOn(global, "fetch").mockImplementation(
       (_, init) =>

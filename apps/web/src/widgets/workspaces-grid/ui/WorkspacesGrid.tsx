@@ -65,7 +65,7 @@ export function WorkspacesGrid() {
             />
           ))
         ) : (
-          <p className="text-muted-foreground">{t("workspace.noWorkspaces")}</p>
+          <p className="text-muted-foreground">{t("workspace.empty")}</p>
         )}
       </div>
 

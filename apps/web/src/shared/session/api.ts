@@ -13,10 +13,7 @@ export const fetchSession = async (request: {
 }): Promise<SessionUser | null> => {
   const init = fetchInitWithCookies(request);
 
-  const identityResponse = await fetch(
-    `${GET_BASE_API_URL()}/auth/me`,
-    init,
-  );
+  const identityResponse = await fetch(`${GET_BASE_API_URL()}/auth/me`, init);
 
   if (identityResponse.status === HTTP_UNAUTHORIZED) return null;
   if (!identityResponse.ok) throw new Error("Failed to fetch session");
@@ -32,7 +29,7 @@ export const fetchSession = async (request: {
 
   const profile: PublicUser = await profileResponse.json();
 
-  return { ...profile, role: identity.role };
+  return { ...profile, email: identity.email, role: identity.role };
 };
 
 export const signIn = async (credentials: {

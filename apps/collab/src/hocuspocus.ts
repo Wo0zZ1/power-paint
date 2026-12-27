@@ -4,8 +4,13 @@ import RedisClient from "ioredis";
 
 import { IDLE_SAVE_MS, MAX_SAVE_MS, staggerSaves } from "./extensions/staggerSaves";
 import { CONFIG } from "./config";
+import { onDocumentRequest } from "./documents/state";
 import { onAuthenticate } from "./extensions/auth";
 import { postgresDatabase } from "./extensions/database";
+import {
+  authorizeNotebookMessage,
+  monitorNotebookAccess,
+} from "./extensions/notebook-access";
 
 // Без обработчика ioredis печатает стек на каждую попытку переподключения, и
 // перезапуск Redis заваливает лог. Достаточно строки о потере связи.
@@ -40,6 +45,9 @@ export const hocuspocus = new Server(
     ],
 
     onAuthenticate,
+    connected: monitorNotebookAccess,
+    beforeHandleMessage: authorizeNotebookMessage,
+    onRequest: onDocumentRequest,
 
     debounce: IDLE_SAVE_MS,
     maxDebounce: MAX_SAVE_MS,

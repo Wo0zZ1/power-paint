@@ -35,4 +35,16 @@ describe("WorkspacesApi", () => {
     expect(url.searchParams.get("limit")).toBe("12");
     expect(url.searchParams.get("cursor")).toBe("w-12");
   });
+
+  test.each([
+    { status: 409, message: "WORKSPACE_TRASH_CONFLICT" },
+    { status: 503, message: "Failed to delete workspace" },
+  ])(
+    "Отклоняет удаление области при ответе $status",
+    async ({ status, message }) => {
+      fetchMock.mockResolvedValueOnce({ ok: false, status });
+
+      await expect(WorkspacesApi.removeOne("w1")).rejects.toThrow(message);
+    },
+  );
 });

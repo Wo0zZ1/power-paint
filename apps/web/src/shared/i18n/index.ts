@@ -3,6 +3,7 @@ export {
   DEFAULT_LOCALE,
   ALL_LOCALES,
   isLocaleSupported,
+  resolveLocale,
   getLocale,
   getMessageFallback,
 } from "./config";

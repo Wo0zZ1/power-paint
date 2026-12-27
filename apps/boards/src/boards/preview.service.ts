@@ -23,9 +23,10 @@ export class PreviewService {
 		private readonly access: AccessService,
 	) {}
 
-	async get(id: string, theme: string | undefined): Promise<PreviewImage> {
+	async get(id: string, theme: string | undefined, actor?: string): Promise<PreviewImage> {
 		const board = await this.boards.findPreviews(id)
 		if (!board) throw new NotFoundException('Board not found')
+		if (await this.access.toBoard(board, actor) === 'NONE') throw new ForbiddenException()
 
 		// Если снимка для запрошенной темы нет, отдаём тот, что есть:
 		// показать доску в чужой теме лучше, чем не показать вовсе.

@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma.service'
 
 const withBoardsAndMembers = {
 	boards: {
+		where: { trash: null },
 		omit: { darkPreview: true, lightPreview: true },
 		include: { members: true },
 	},
@@ -20,7 +21,9 @@ export class WorkspaceRepository {
 		where,
 		take,
 		cursor,
+		sort,
 	}: {
+		sort?: 'name' | 'updated'
 		where: Prisma.WorkspaceWhereInput
 		take: number
 		cursor?: string
@@ -32,7 +35,18 @@ export class WorkspaceRepository {
 			...(cursor && { cursor: { id: cursor }, skip: 1 }),
 			// id - второй ключ: при равном updatedAt порядок иначе не определён,
 			// и курсор мог бы пропустить или повторить область.
-			orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+			orderBy: sort === 'name' ? [{name:'asc'}, {id:'asc'}] : [{ updatedAt: 'desc' }, { id: 'desc' }],
+		})
+	}
+
+	findVisibleIds(where: Prisma.WorkspaceWhereInput) {
+		return this.prisma.client.workspace.findMany({ where, select: { id: true } })
+	}
+
+	findParticipants(id: string) {
+		return this.prisma.client.workspace.findUnique({
+			where: { id },
+			select: { ownerId: true, members: { select: { userId: true } } },
 		})
 	}
 
@@ -101,7 +115,7 @@ export class WorkspaceRepository {
 
 	remove(id: string) {
 		return this.prisma.client.workspace.delete({
-			where: { id },
+			where: { id, boards: { none: { trash: { isNot: null } } } },
 			include: withBoardsAndMembers,
 		})
 	}

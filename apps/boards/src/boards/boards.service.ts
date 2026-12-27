@@ -1,18 +1,98 @@
+import { randomUUID } from 'node:crypto'
+
 import {
+	BadRequestException,
+	ServiceUnavailableException,
 	ForbiddenException,
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common'
 import { AccessRole } from '@power-paint/contracts'
-import type { BoardsQuery, BoardWithAccess } from '@power-paint/contracts'
+import type {
+	BoardsQuery,
+	BoardsSearchQuery,
+	BoardsSearchResponse,
+	BoardWithAccess,
+} from '@power-paint/contracts'
+import { AccessLevel } from '@power-paint/db'
+import type { Prisma } from '@power-paint/db'
+import { z } from 'zod'
 
 import { AccessService } from '../access/access.service'
+import { CONFIG } from '../config'
 import { EventsService } from '../events/events.service'
 import { MembersService } from '../members.service'
 import { PrismaService } from '../prisma.service'
 
 import { BoardRepository } from './board.repository'
 import type { CreateBoardDto, UpdateBoardDto } from './board.dto'
+
+const searchOrderBy = {
+	updated: [{ updatedAt: 'desc' }, { id: 'desc' }],
+	name: [{ name: 'asc' }, { id: 'asc' }],
+} satisfies Record<BoardsSearchQuery['sort'], Prisma.BoardOrderByWithRelationInput[]>
+
+// В Prisma id хранится как строка. Cursor должен работать и для ранее записанных id.
+const cursorIdSchema = z.string().min(1).refine(value => !value.includes('\0'))
+const searchCursorSchema = z.discriminatedUnion('sort', [
+	z.object({
+		sort: z.literal('updated'),
+		value: z.iso.datetime({ precision: 3 }),
+		id: cursorIdSchema,
+	}),
+	z.object({
+		sort: z.literal('name'),
+		value: z.string().refine(value => !value.includes('\0')),
+		id: cursorIdSchema,
+	}),
+])
+
+function decodeSearchCursor(cursor: string, sort: BoardsSearchQuery['sort']) {
+	const bytes = Buffer.from(cursor, 'base64url')
+	if (bytes.toString('base64url') !== cursor) {
+		throw new BadRequestException('Invalid board search cursor')
+	}
+
+	let data: unknown
+	try {
+		data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+	} catch {
+		throw new BadRequestException('Invalid board search cursor')
+	}
+
+	const result = searchCursorSchema.safeParse(data)
+	if (!result.success || result.data.sort !== sort) {
+		throw new BadRequestException('Invalid board search cursor')
+	}
+	return result.data
+}
+
+function afterSearchCursor(
+	cursor: z.infer<typeof searchCursorSchema>,
+): Prisma.BoardWhereInput {
+	if (cursor.sort === 'name') {
+		return {
+			OR: [
+				{ name: { gt: cursor.value } },
+				{ name: cursor.value, id: { gt: cursor.id } },
+			],
+		}
+	}
+
+	const updatedAt = new Date(cursor.value)
+	return {
+		OR: [
+			{ updatedAt: { lt: updatedAt } },
+			{ updatedAt, id: { lt: cursor.id } },
+		],
+	}
+}
+
+function missingMaterial(error: unknown): never {
+	if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025')
+		throw new NotFoundException('Material not found')
+	throw error
+}
 
 @Injectable()
 export class BoardsService {
@@ -35,21 +115,76 @@ export class BoardsService {
 			take: query.limit,
 		})
 
-		const enriched = await this.members.enrich(boards.map(b => b.members))
-
-		return Promise.all(
-			boards.map(async (board, index) => ({
-				board: { ...board, members: enriched[index] },
-				accessRole: await this.access.toBoard(board, userId),
-			})),
-		)
+		return this.withAccess(boards, userId)
 	}
 
-	async getMeta(id: string) {
+	async search(
+		query: BoardsSearchQuery,
+		userId?: string,
+	): Promise<BoardsSearchResponse> {
+		const { access, cursor, limit, q, sort, workspaceId } = query
+		const conditions = [this.access.visibleBoards(userId)]
+		if (query.profileId) {
+			if (!userId) return { items: [], nextCursor: null }
+			for (const participant of new Set([userId, query.profileId]))
+				conditions.push({
+					OR: [
+						{ ownerId: participant },
+						{ members: { some: { userId: participant } } },
+						{ workspace: this.access.participatingTeams(userId, participant) },
+					],
+				})
+		}
+		if (cursor !== undefined) {
+			conditions.push(afterSearchCursor(decodeSearchCursor(cursor, sort)))
+		}
+
+		if (access === 'owned' || access === 'shared') {
+			if (!userId) return { items: [], nextCursor: null }
+
+			conditions.push(
+				access === 'owned'
+					? { ownerId: userId }
+					: { ownerId: { not: userId }, members: { some: { userId } } },
+			)
+		}
+		if (access === 'public') {
+			conditions.push({ accessLevel: { not: AccessLevel.private } })
+		}
+
+		const where: Prisma.BoardWhereInput = { AND: conditions }
+		if (workspaceId) where.workspaceId = workspaceId
+		if (q) {
+			// PostgreSQL использует LIKE для contains. Ищем эти символы буквально.
+			where.name = { contains: q.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' }
+		}
+
+		const boards = await this.boards.findMany({
+			where,
+			orderBy: searchOrderBy[sort],
+			take: limit + 1,
+		})
+
+		const page = boards.slice(0, limit)
+		const last = boards.length > limit ? page.at(-1) : undefined
+		const nextCursor = last
+			? Buffer.from(
+					JSON.stringify({
+						sort,
+						value: sort === 'name' ? last.name : last.updatedAt.toISOString(),
+						id: last.id,
+					}),
+				).toString('base64url')
+			: null
+
+		return { items: await this.withAccess(page, userId), nextCursor }
+	}
+
+	async getMeta(id: string, actor?: string) {
 		const board = await this.boards.findMeta(id)
 		if (!board) throw new NotFoundException('Board not found')
-
-		return board
+		if (await this.access.toBoard(board, actor) === 'NONE') throw new NotFoundException('Board not found')
+		return { name: board.name }
 	}
 
 	async getOne(id: string, userId?: string): Promise<BoardWithAccess> {
@@ -65,7 +200,12 @@ export class BoardsService {
 		return { board: { ...board, members }, accessRole }
 	}
 
-	async create(data: CreateBoardDto, userId: string): Promise<BoardWithAccess> {
+	async duplicate(source: string, data: CreateBoardDto, userId: string) {
+		await this.getOne(source, userId)
+		return this.create({ ...data, accessLevel: 'private' }, userId, source)
+	}
+
+	async create(data: CreateBoardDto, userId: string, source?: string): Promise<BoardWithAccess> {
 		const workspace = await this.prisma.client.workspace.findUnique({
 			where: { id: data.workspaceId },
 		})
@@ -77,7 +217,21 @@ export class BoardsService {
 		if (AccessRole[workspaceRole] < AccessRole.ADMIN)
 			throw new ForbiddenException()
 
+		const id = randomUUID()
+		if (source) {
+			const token = CONFIG.COLLAB_INTERNAL_TOKEN
+			if (!token) throw new ServiceUnavailableException('Missing collaboration token')
+			const url = new URL('/internal/documents/' + id + '/duplicate', CONFIG.COLLAB_SERVICE_URL)
+			const deadline = Date.now() + 15000
+			const response = await fetch(url, {
+				method: 'POST',
+				headers: { authorization: 'Bearer ' + token, 'x-source-board': source },
+				signal: AbortSignal.timeout(15000),
+			}).catch(() => null)
+			if (!response?.ok || Date.now() >= deadline) throw new ServiceUnavailableException('Board copy failed')
+		}
 		const board = await this.boards.create({
+			...(source && { id }),
 			name: data.name,
 			workspaceId: data.workspaceId,
 			accessLevel: data.accessLevel,
@@ -120,16 +274,86 @@ export class BoardsService {
 		return { board: { ...updated, members }, accessRole }
 	}
 
+	trashed(actor: string) {
+		return this.boards.trashed(actor)
+	}
+
+	async restore(id: string, actor: string) {
+		return this.boards.restore(id, actor).catch(missingMaterial)
+	}
+
+	private async requireOwner(id: string, actor: string) {
+		const resource = await this.boards.findById(id)
+		if (!resource || resource.ownerId !== actor) throw new ForbiddenException()
+	}
+
+	async move(id: string, actor: string, workspaceId: string) {
+		await this.requireOwner(id, actor)
+		const workspace = await this.prisma.client.workspace.findUnique({ where: { id: workspaceId } })
+		if (!workspace) throw new NotFoundException()
+		const role = await this.access.toWorkspace(workspace, actor)
+		if (AccessRole[role] < AccessRole.ADMIN) throw new ForbiddenException()
+		const moved = await this.boards.move(id, actor, workspaceId).catch(missingMaterial)
+		this.events.boardAccessChanged({ boardId: id })
+		return moved
+	}
+
+	async invite(id: string, actor: string, recipientId: string) {
+		await this.requireOwner(id, actor)
+		if (recipientId === actor) throw new BadRequestException('Cannot invite yourself')
+		await this.members.assertExist([recipientId])
+		return this.boards.invite(id, actor, recipientId).catch(missingMaterial)
+	}
+
+	async invitations(actor: string) {
+		const invitations = (await this.boards.invitations(actor))
+			.filter(row => row.resource.ownerId === row.senderId)
+		const [contacts] = await this.members.enrich([invitations.map(row => ({
+			userId: row.senderId === actor ? row.recipientId : row.senderId,
+		}))])
+		const names = new Map(contacts.map(contact => [contact.userId, contact.user.name]))
+		return invitations.map(row => ({
+			id: row.id,
+			name: row.resource.name,
+			incoming: row.recipientId === actor,
+			contact: names.get(row.senderId === actor ? row.recipientId : row.senderId),
+		}))
+	}
+
+	async accept(id: string, actor: string) {
+		const result = await this.boards.accept(id, actor)
+		if (!result) throw new NotFoundException('Invitation not found')
+		return result
+	}
+
+	dismiss(id: string, actor: string) {
+		return this.boards.dismiss(id, actor)
+	}
+
 	async remove(id: string, userId: string): Promise<BoardWithAccess> {
-		const accessRole = await this.requireRole(id, userId, AccessRole.OWNER)
+		await this.requireOwner(id, userId)
+		const accessRole = 'OWNER' as const
 
-		const removed = await this.boards.remove(id)
+		const removed = await this.boards.remove(id, userId).catch(missingMaterial)
 
+		this.events.boardAccessChanged({ boardId: id })
 		const [members] = await this.members.enrich([removed.members])
 
-		this.events.boardDeleted({ boardId: id })
-
 		return { board: { ...removed, members }, accessRole }
+	}
+
+	private async withAccess(
+		boards: Awaited<ReturnType<BoardRepository['findMany']>>,
+		userId?: string,
+	): Promise<BoardWithAccess[]> {
+		const enriched = await this.members.enrich(boards.map(board => board.members))
+
+		return Promise.all(
+			boards.map(async (board, index) => ({
+				board: { ...board, members: enriched[index] },
+				accessRole: await this.access.toBoard(board, userId),
+			})),
+		)
 	}
 
 	private async requireRole(id: string, userId: string, minimum: number) {

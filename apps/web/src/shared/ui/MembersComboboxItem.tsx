@@ -10,7 +10,6 @@ import type { UserWithRole } from "@/shared/types";
 import {
   Item,
   ItemContent,
-  ItemDescription,
   ItemMedia,
   ItemTitle,
   UserAvatar,
@@ -48,7 +47,6 @@ export function MembersComboboxItem({
 
           <ItemContent>
             <ItemTitle>{member.user.name}</ItemTitle>
-            <ItemDescription>{member.user.email}</ItemDescription>
           </ItemContent>
         </Link>
       ) : (
@@ -63,7 +61,6 @@ export function MembersComboboxItem({
 
           <ItemContent>
             <ItemTitle>{member.user.name}</ItemTitle>
-            <ItemDescription>{member.user.email}</ItemDescription>
           </ItemContent>
         </>
       )}

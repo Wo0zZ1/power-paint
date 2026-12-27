@@ -79,6 +79,23 @@ export const boardsQuerySchema = z.object({
 
 export type BoardsQuery = z.infer<typeof boardsQuerySchema>;
 
+export const boardsSearchQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .refine((value) => !value.includes("\0"), "Invalid search query")
+    .transform((value) => value || undefined)
+    .optional(),
+  workspaceId: z.uuid().optional(),
+  profileId: z.uuid().optional(),
+  access: z.enum(["owned", "shared", "public"]).optional(),
+  sort: z.enum(["updated", "name"]).default("updated"),
+  limit: z.coerce.number().int().min(1).max(MAX_BOARDS_LIMIT).default(24),
+  cursor: z.string().optional(),
+});
+
+export type BoardsSearchQuery = z.infer<typeof boardsSearchQuerySchema>;
+
 // Участник приходит уже обогащённым: boards берёт профили из users
 // batch-запросом, связи в БД между схемами нет.
 export type BoardMemberWithUser = BoardMember & {
@@ -92,4 +109,9 @@ export type Board = Omit<PrismaBoard, "lightPreview" | "darkPreview"> & {
 export interface BoardWithAccess {
   board: Board;
   accessRole: AccessRole;
+}
+
+export interface BoardsSearchResponse {
+  items: BoardWithAccess[];
+  nextCursor: string | null;
 }

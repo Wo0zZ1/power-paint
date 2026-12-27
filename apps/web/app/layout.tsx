@@ -6,7 +6,6 @@ import { getLocale, getMessages, getTimeZone } from "next-intl/server";
 import type { ReactNode } from "react";
 import { extractRouterConfig } from "uploadthing/server";
 
-import { ourFileRouter } from "@/shared/lib/uploadthing";
 import { getSession } from "@/shared/session/server";
 
 import { ThemeScript } from "@/features/switch-theme/ui/ThemeScript";
@@ -15,8 +14,10 @@ import { Header } from "@/widgets/header";
 
 import { ClientProviders, QueryProvider } from "@/app/providers";
 
+import { uploadRouter } from "./api/uploadthing/router";
 import { geistMono, geistSans, interSans } from "./fonts";
 
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -85,7 +86,7 @@ export default async function RootLayout({
         <ThemeScript />
       </head>
       <body className="flex flex-col h-full">
-        <NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
+        <NextSSRPlugin routerConfig={extractRouterConfig(uploadRouter)} />
         <QueryProvider isDevtoolsEnabled={isQueryDevtoolsEnabled}>
           <ClientProviders
             locale={locale}

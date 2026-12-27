@@ -1,5 +1,7 @@
 import { CONFIG } from "./config";
 import { closePostgresStorage } from "./extensions/database";
+import { startCopyChecks } from "./extensions/copy-check";
+import { startPageChangeDispatcher } from "./extensions/page-change-dispatcher";
 import { hocuspocus } from "./hocuspocus";
 import {
   startInvalidationListener,
@@ -7,18 +9,22 @@ import {
 } from "./invalidation";
 
 let isShuttingDown = false;
+let stopDispatcher: (() => void) | undefined;
+let stopCopyChecks: (() => void) | undefined;
 
 async function shutdown(signal: NodeJS.Signals) {
   if (isShuttingDown) return;
 
   isShuttingDown = true;
+  stopDispatcher?.();
+  stopCopyChecks?.();
   console.log(`[shutdown] signal: ${signal}`);
 
   await Promise.allSettled([
     hocuspocus.destroy(),
     stopInvalidationListener(),
-    closePostgresStorage(),
   ]);
+  await closePostgresStorage();
 
   process.exit(0);
 }
@@ -26,6 +32,8 @@ async function shutdown(signal: NodeJS.Signals) {
 async function main() {
   startInvalidationListener();
   await hocuspocus.listen(CONFIG.PORT);
+  stopDispatcher = startPageChangeDispatcher();
+  stopCopyChecks = startCopyChecks();
 
   console.log(`[listen] port: ${CONFIG.PORT}`);
 }

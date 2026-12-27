@@ -1,0 +1,18 @@
+{
+  "email": {
+    "signup": {
+      "subject": "Bestätige deine E-Mail-Adresse",
+      "greeting": "Hallo, {name}!",
+      "message": "Danke, dass du dich bei Power Paint registriert hast! Bitte bestätige deine E-Mail-Adresse, indem du den Bestätigungscode eingibst.",
+      "closing": "Wenn du diese E-Mail nicht angefordert hast, ist alles in Ordnung - du kannst sie einfach ignorieren.",
+      "rights": "© {year} Power Paint. Alle Rechte vorbehalten."
+    },
+    "reset": {
+      "subject": "Passwort zurücksetzen",
+      "greeting": "Hallo, {name}!",
+      "message": "Wir haben eine Anfrage zum Zurücksetzen deines Passworts erhalten. Verwende den folgenden Bestätigungscode, um fortzufahren.",
+      "warning": "Wenn du kein Zurücksetzen des Passworts angefordert hast, ignoriere diese E-Mail bitte oder wende dich an den Support.",
+      "rights": "© {year} Power Paint. Alle Rechte vorbehalten."
+    }
+  }
+}

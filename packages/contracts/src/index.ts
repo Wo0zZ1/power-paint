@@ -19,6 +19,7 @@ export type {
 
 export {
   boardsQuerySchema,
+  boardsSearchQuerySchema,
   createBoardSchema,
   getCreateBoardFormSchema,
   MAX_BOARDS_LIMIT,
@@ -28,6 +29,8 @@ export type {
   Board,
   BoardMemberWithUser,
   BoardsQuery,
+  BoardsSearchQuery,
+  BoardsSearchResponse,
   BoardWithAccess,
   CreateBoardData,
   CreateBoardFormData,
@@ -55,6 +58,58 @@ export type {
 } from "./workspace";
 
 export {
+  createNotebookSchema,
+  MAX_NOTEBOOKS_LIMIT,
+  notebooksQuerySchema,
+  notebooksSearchQuerySchema,
+  notebookAccessLevelSchema,
+  notebookMemberSchema,
+  updateNotebookSchema,
+} from "./notebook";
+export type {
+  CreateNotebookData,
+  Notebook,
+  NotebookMemberWithUser,
+  NotebooksQuery,
+  NotebooksSearchQuery,
+  NotebooksSearchResponse,
+  NotebookWithAccess,
+  UpdateNotebookData,
+} from "./notebook";
+
+export {
+  createNamedPageVersionSchema,
+  createNotebookPageSchema,
+  notebookPageMutationSchema,
+  reorderNotebookPagesSchema,
+  restorePageVersionSchema,
+  recoverNotebookPageSchema,
+  updateNotebookPageSchema,
+} from "./notebookPage";
+export type {
+  CreateNamedPageVersionData,
+  CreateNotebookPageData,
+  NotebookPage,
+  NotebookPageMutation,
+  PageVersion,
+  PageVersionPreview,
+  PageVersionRestoreResult,
+  ReorderNotebookPagesData,
+  RecoverNotebookPageData,
+  RestorePageVersionData,
+  UpdateNotebookPageData,
+} from "./notebookPage";
+
+export {
+  ATTACHMENT_MAX_FILE_SIZE_BYTES,
+  ATTACHMENT_SIGNED_URL_TTL_SECONDS,
+  attachmentFileSchema,
+  attachmentReceiptPayload,
+  createAttachmentSchema,
+} from "./attachment";
+export type { Attachment, CreateAttachmentData } from "./attachment";
+
+export {
   forgotPasswordSchema,
   resetPasswordSchema,
   signinSchema,
@@ -77,12 +132,19 @@ export {
   boardAccessChangedSchema,
   boardDeletedSchema,
   EVENT_STREAMS,
+  notebookPageAccessChangedSchema,
   sessionRevokedSchema,
   userCreatedSchema,
 } from "./events";
 export type {
   BoardAccessChangedEvent,
   BoardDeletedEvent,
+  NotebookPageAccessChangedEvent,
   SessionRevokedEvent,
   UserCreatedEvent,
 } from "./events";
+export {
+  NOTEBOOK_CHANGED_BLOCK_PREFIX,
+  notebookVersionDiffText,
+} from "./notebookVersionDiff";
+export { parseResourceLink } from "./resourceLink";

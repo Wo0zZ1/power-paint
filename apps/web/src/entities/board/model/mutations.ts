@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { BOARDS_QUERY_KEY, WORKSPACES_QUERY_KEY } from "@/shared/constants";
+import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
 import type { BoardWithAccess } from "@/shared/types";
 
 import { BoardsApi } from "./api";
@@ -14,6 +15,7 @@ export const useCreateBoardMutation = () => {
     mutationFn: BoardsApi.createOne,
 
     onSuccess: (data) => {
+      void queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]});
       queryClient.setQueriesData(
         { queryKey: [BOARDS_QUERY_KEY, `workspace-${data.board.workspaceId}`] },
         (oldData?: BoardWithAccess[]) => [data, ...(oldData ?? [])],
@@ -37,6 +39,7 @@ export const useUpdateBoardMutation = () => {
     mutationFn: BoardsApi.updateOne,
 
     onSuccess: (data) => {
+      void queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]});
       queryClient.setQueryData(
         [BOARDS_QUERY_KEY, `board-${data.board.id}`],
         () => data,
@@ -66,6 +69,7 @@ export const useDeleteBoardMutation = () => {
     mutationFn: BoardsApi.removeOne,
 
     onSuccess: (data) => {
+      void queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]});
       queryClient.setQueriesData(
         { queryKey: [BOARDS_QUERY_KEY, `workspace-${data.board.workspaceId}`] },
         (oldData?: BoardWithAccess[]) =>

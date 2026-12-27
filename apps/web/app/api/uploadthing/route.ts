@@ -1,9 +1,9 @@
 import { createRouteHandler } from "uploadthing/next";
 
-import { ourFileRouter } from "@/shared/lib/uploadthing";
+import { uploadRouter } from "./router";
 
 export const { GET, POST } = createRouteHandler({
-  router: ourFileRouter,
+  router: uploadRouter,
 
   // config: { ... },
 });

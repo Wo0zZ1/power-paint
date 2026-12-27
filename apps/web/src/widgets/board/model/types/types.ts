@@ -1,6 +1,5 @@
 // ─── Элементы ────────────────────────────────────────────────────────
 
-import type { SessionUser } from "@power-paint/contracts";
 import type { Node, NodeConfig } from "konva/lib/Node";
 import type { ComponentProps } from "react";
 import type { KonvaNodeComponent } from "react-konva";
@@ -10,6 +9,10 @@ import {
   MIN_TEXT_HEIGHT,
   MIN_TEXT_WIDTH,
 } from "@/shared/constants";
+import type {
+  CollaborationAwarenessState,
+  CollaborationUser,
+} from "@/shared/lib/collaboration/types";
 
 import { generateId } from "../lib/utils";
 
@@ -293,15 +296,12 @@ export type SelectionType = "transform" | "delete" | "none";
 
 // ─── Awareness ───────────────────────────────────────────────────────
 
-export type UserAwareness = {
-  name: string[];
-  color: string;
-  image: string | null;
-  id: SessionUser["id"] | null;
-};
+export type UserAwareness = CollaborationUser;
 
-export type AwarenessState = {
-  user: UserAwareness;
+export type AwarenessState = CollaborationAwarenessState<{
+  x: number;
+  y: number;
+}> & {
   cursor: { x: number; y: number } | null; // null = курсор вне холста
 };
 

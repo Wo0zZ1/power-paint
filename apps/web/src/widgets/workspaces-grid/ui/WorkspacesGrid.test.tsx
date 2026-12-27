@@ -80,4 +80,16 @@ describe("WorkspacesGrid component", () => {
       screen.queryByRole("button", { name: "#workspace.load_more" }),
     ).not.toBeInTheDocument();
   });
+
+  test("Пустой список областей показывает существующий перевод workspace.empty, а не сырой ключ", async () => {
+    (WorkspacesApi.getAll as jest.Mock).mockResolvedValueOnce({
+      items: [],
+      nextCursor: null,
+    });
+
+    render(<WorkspacesGrid />, { wrapper: Providers });
+
+    expect(await screen.findByText("#workspace.empty")).toBeInTheDocument();
+    expect(screen.queryByText("#workspace.noWorkspaces")).toBeNull();
+  });
 });

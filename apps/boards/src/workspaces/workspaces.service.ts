@@ -1,4 +1,5 @@
 import {
+	ConflictException,
 	ForbiddenException,
 	Injectable,
 	NotFoundException,
@@ -41,9 +42,17 @@ export class WorkspacesService {
 	): Promise<WorkspacesPage> {
 		if (userId) await this.ensurePersonal(userId)
 
+		if (!userId && (query.access === 'owned' || query.access === 'shared')) return { items: [], nextCursor: null }
+
 		// Одна лишняя строка говорит, есть ли следующая страница, без отдельного count
 		const rows = await this.workspaces.findMany({
+			sort: query.sort,
 			where: {
+				id: query.workspaceId,
+				...(query.q && { name: { contains: query.q.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' } }),
+				...(query.access === 'owned' && { ownerId: userId }),
+				...(query.access === 'shared' && { ownerId: { not: userId }, members: { some: { userId } } }),
+				...(query.access === 'public' && { accessLevel: { not: 'private' } }),
 				AND: [
 					{ ownerId: query.userId, type: query.type },
 					query.manageable
@@ -148,7 +157,11 @@ export class WorkspacesService {
 	async remove(id: string, userId: string): Promise<WorkspaceWithAccess> {
 		const accessRole = await this.requireRole(id, userId, AccessRole.OWNER)
 
-		const removed = await this.workspaces.remove(id)
+		const removed = await this.workspaces.remove(id).catch((error: unknown) => {
+			if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025')
+				throw new ConflictException('Restore boards from trash before deleting the workspace')
+			throw error
+		})
 
 		// Доски удаляются каскадом в БД, минуя BoardsService, и событие за них
 		// не отправит никто, кроме области.
