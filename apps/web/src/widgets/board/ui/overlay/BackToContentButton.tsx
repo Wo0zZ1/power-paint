@@ -2,7 +2,7 @@
 
 import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { cn } from "@/shared/lib/utils";
@@ -14,37 +14,38 @@ export function BackToContentButton({ className }: { className?: string }) {
   const t = useTranslations("toolbar.zoom");
 
   const viewport = useBoardStore(useShallow((s) => s.viewport));
-  const elements = useBoardStore(useShallow((s) => s.elements));
+  const elements = useBoardStore((s) => s.elements);
 
   let isVisible = false;
   const stage = useBoardStore.getState().stage;
 
-  if (stage && elements.size > 0) {
-    const bounds = getElementsBounds(Array.from(elements.values()));
+  const bounds = useMemo(
+    () => getElementsBounds(elements.values()),
+    [elements],
+  );
 
-    if (bounds) {
-      const padding = 100;
+  if (stage && bounds) {
+    const padding = 100;
 
-      const [screenMinX, screenMinY] = canvasToScreen(
-        bounds.minX,
-        bounds.minY,
-        viewport,
-      );
-      const [screenMaxX, screenMaxY] = canvasToScreen(
-        bounds.maxX,
-        bounds.maxY,
-        viewport,
-      );
+    const [screenMinX, screenMinY] = canvasToScreen(
+      bounds.minX,
+      bounds.minY,
+      viewport,
+    );
+    const [screenMaxX, screenMaxY] = canvasToScreen(
+      bounds.maxX,
+      bounds.maxY,
+      viewport,
+    );
 
-      const stageWidth = stage.width();
-      const stageHeight = stage.height();
+    const stageWidth = stage.width();
+    const stageHeight = stage.height();
 
-      isVisible =
-        screenMaxX < -padding ||
-        screenMinX > stageWidth + padding ||
-        screenMaxY < -padding ||
-        screenMinY > stageHeight + padding;
-    }
+    isVisible =
+      screenMaxX < -padding ||
+      screenMinX > stageWidth + padding ||
+      screenMaxY < -padding ||
+      screenMinY > stageHeight + padding;
   }
 
   const fitToContent = useCallback(() => {
@@ -56,7 +57,7 @@ export function BackToContentButton({ className }: { className?: string }) {
     } = useBoardStore.getState();
     if (!stage) return;
 
-    const bounds = getElementsBounds(Array.from(currentElements.values()));
+    const bounds = getElementsBounds(currentElements.values());
     if (!bounds) return;
 
     const boxWidth = bounds.maxX - bounds.minX;

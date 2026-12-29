@@ -9,13 +9,8 @@ import {
   type ElementType,
 } from "../types";
 
+import { getElementBounds } from "./elementBounds";
 import { splitElementsByGroups } from "./grouping";
-import {
-  getEllipseContourPoints,
-  getRectCornerPoints,
-  getStrokePoints,
-  getTextCornerPoints,
-} from "./selection";
 import { generateId } from "./utils";
 
 export const getKonvaNodesFromLayer = (
@@ -80,21 +75,15 @@ export const elementsToImage = async (
 
   const offscreenLayer = layer.clone({ listening: false });
 
-  console.log({ offscreenLayer });
-
   const nodesToRemove: Konva.Node[] = [];
   offscreenLayer.children?.forEach((node) => {
     if (!selectedIds.has(node.id())) {
       nodesToRemove.push(node);
-    }
+    } else node.visible(true);
   });
   nodesToRemove.forEach((node) => node.destroy());
-  console.log({ nodesToRemove });
-  console.log({ offscreenLayer });
 
   const clientRect = offscreenLayer.getClientRect({ skipTransform: false });
-
-  console.log({ clientRect });
 
   if (!clientRect || clientRect.width === 0 || clientRect.height === 0) {
     offscreenLayer.destroy();
@@ -118,8 +107,6 @@ export const elementsToImage = async (
     offscreenLayer.add(bgRect);
     bgRect.moveToBottom();
   }
-
-  console.log({ offscreenLayer });
 
   try {
     const dataURL = offscreenLayer.toDataURL({
@@ -178,62 +165,21 @@ export const duplicateElements = (elements: ElementType[]): ElementType[] => {
 };
 
 export const getElementsBounds = (
-  elements: ElementType[],
+  elements: Iterable<ElementType>,
 ): { minX: number; minY: number; maxX: number; maxY: number } | null => {
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
 
-  elements.forEach((el) => {
-    let elMinX = el.x;
-    let elMinY = Infinity;
-    let elMaxX = -Infinity;
-    let elMaxY = -Infinity;
-
-    let points: { x: number; y: number }[] = [];
-
-    switch (el.type) {
-      case "image":
-      case "rect":
-        points = getRectCornerPoints(el);
-        break;
-      case "circle":
-        points = getEllipseContourPoints(el);
-        break;
-      case "text":
-        points = getTextCornerPoints(el);
-        break;
-      case "draw":
-        points = getStrokePoints(el);
-        break;
-      default:
-        const _: never = el;
-    }
-
-    if (points.length === 0) {
-      elMinX = el.x;
-      elMinY = el.y;
-      elMaxX = el.x;
-      elMaxY = el.y;
-    } else {
-      for (const p of points) {
-        elMinX = Math.min(elMinX, p.x);
-        elMinY = Math.min(elMinY, p.y);
-        elMaxX = Math.max(elMaxX, p.x);
-        elMaxY = Math.max(elMaxY, p.y);
-      }
-    }
-
-    minX = Math.min(minX, elMinX);
-    minY = Math.min(minY, elMinY);
-    maxX = Math.max(maxX, elMaxX);
-    maxY = Math.max(maxY, elMaxY);
-  });
-
-  if (minX === Infinity) {
-    return null;
+  for (const element of elements) {
+    const bounds = getElementBounds(element);
+    minX = Math.min(minX, bounds.minX);
+    minY = Math.min(minY, bounds.minY);
+    maxX = Math.max(maxX, bounds.maxX);
+    maxY = Math.max(maxY, bounds.maxY);
   }
 
+  if (minX === Infinity) return null;
   return { minX, minY, maxX, maxY };
 };

@@ -2,28 +2,28 @@
 
 import { useEffect } from "react";
 
-import { getSystemTheme, useTheme } from "@/shared/lib/theme";
+import { useTheme } from "@/shared/lib/theme";
 
 import { generateBothPreviews } from "../lib";
 
 import { useBoardStore } from "./useBoardStore";
+
+const PREVIEW_INTERVAL_MS = 20_000;
 
 const updatePreview = async (
   boardId: string,
   previewDataUrl: string,
   theme: string,
 ) => {
-  try {
-    await fetch(`/api/boards/${boardId}/preview`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ previewDataUrl, theme }),
-    });
-  } catch (error) {
-    console.error("Failed to update board preview", error);
-  }
+  const response = await fetch(`/api/boards/${boardId}/preview`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ previewDataUrl, theme }),
+  });
+  if (!response.ok)
+    throw new Error("Preview upload failed: " + response.status);
 };
 
 interface UseBoardPreviewProps {
@@ -35,18 +35,28 @@ export const useBoardPreview = ({
   boardId,
   canEdit = false,
 }: UseBoardPreviewProps) => {
-  const { themePreference } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
     if (!canEdit) return;
 
+    let dirty = true;
+    let uploading = false;
+    const unsubscribe = useBoardStore.subscribe((state, previous) => {
+      if (
+        state.elements !== previous.elements ||
+        state.globals !== previous.globals ||
+        state.imageRevision !== previous.imageRevision ||
+        state.contentLayer !== previous.contentLayer
+      )
+        dirty = true;
+    });
+
     const sendPreview = async () => {
+      if (!dirty || uploading || document.hidden) return;
       const contentLayerRef = useBoardStore.getState().contentLayer;
 
       if (!contentLayerRef) return;
-
-      const resolvedTheme =
-        themePreference === "system" ? getSystemTheme() : themePreference;
 
       const { lightPreview, darkPreview } = generateBothPreviews(
         contentLayerRef,
@@ -55,18 +65,24 @@ export const useBoardPreview = ({
 
       if (!lightPreview || !darkPreview) return;
 
+      dirty = false;
+      uploading = true;
       try {
         await updatePreview(boardId, lightPreview, "light");
         await updatePreview(boardId, darkPreview, "dark");
       } catch (error) {
+        dirty = true;
         console.error(error);
+      } finally {
+        uploading = false;
       }
     };
 
-    const intervalId = setInterval(sendPreview, 20 * 1000);
+    const intervalId = setInterval(sendPreview, PREVIEW_INTERVAL_MS);
 
     return () => {
+      unsubscribe();
       clearInterval(intervalId);
     };
-  }, [boardId, canEdit, themePreference]);
+  }, [boardId, canEdit, resolvedTheme]);
 };

@@ -1,5 +1,7 @@
 export type {
   Workspace,
+  WorkspaceActivityPage,
+  WorkspaceActivityQuery,
   WorkspaceMemberWithUser,
   WorkspacesPage,
   WorkspaceWithAccess,

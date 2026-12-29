@@ -1,8 +1,10 @@
 "use client";
+import { TRASH_RETENTION_MS } from "@power-paint/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { Mail, Trash2 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 
-import { Button } from "@/shared/ui";
+import { Button, ContentState, RetryState, LoadingState } from "@/shared/ui";
 
 import { list } from "./api";
 import { useMaterialAction } from "./useMaterialAction";
@@ -14,6 +16,8 @@ export function MaterialList({
   panel: "invitations" | "trash";
   actor: string;
 }) {
+  const errors = useTranslations("errors");
+  const format = useFormatter();
   const t = useTranslations("materials"),
     labels = useTranslations("resources");
   const rows = useQuery({
@@ -22,18 +26,24 @@ export function MaterialList({
     queryFn: ({ signal }) => list(panel, signal),
   });
   const change = useMaterialAction();
-  if (rows.isPending) return <p role="status">{t("loading")}</p>;
+  if (rows.isPending) return <LoadingState label={t("loading")} />;
   if (rows.isError)
     return (
-      <Button variant="outline" onClick={() => void rows.refetch()}>
-        {t("retry")}
-      </Button>
+      <RetryState
+        layout="panel"
+        title={errors("unknown_error")}
+        label={t("retry")}
+        busy={rows.isFetching}
+        onRetry={() => void rows.refetch()}
+      />
     );
   if (!rows.data.length)
     return (
-      <p className="text-sm text-muted-foreground">
-        {t(panel === "trash" ? "noTrash" : "noInvitations")}
-      </p>
+      <ContentState
+        layout="panel"
+        icon={panel === "trash" ? <Trash2 /> : <Mail />}
+        title={t(panel === "trash" ? "noTrash" : "noInvitations")}
+      />
     );
   const groups =
     panel === "trash"
@@ -53,7 +63,7 @@ export function MaterialList({
                 {t(group)}
               </h3>
             )}
-            {entries.map(({ id, kind, name, contact, incoming }) => (
+            {entries.map(({ id, kind, name, contact, incoming, trash }) => (
               <div
                 key={kind + id}
                 className="flex flex-wrap items-center justify-between gap-2 border-b py-3 last:border-0"
@@ -63,6 +73,18 @@ export function MaterialList({
                   <p className="truncate text-xs text-muted-foreground">
                     {labels(kind)} {contact}
                   </p>
+                  {trash && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("expires", {
+                        date: format.dateTime(
+                          new Date(
+                            Date.parse(trash.deletedAt) + TRASH_RETENTION_MS,
+                          ),
+                          { dateStyle: "medium", timeStyle: "short" },
+                        ),
+                      })}
+                    </p>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   {group === "trash" || incoming ? (

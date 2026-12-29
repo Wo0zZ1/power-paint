@@ -1,10 +1,11 @@
 "use client";
-
+import { Folder } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { CAROUSEL_ITEMS_LIMIT } from "@/shared/constants";
 import { cn } from "@/shared/lib/utils";
 import {
+  ContentState,
   Carousel,
   CarouselItem,
   CarouselNext,
@@ -30,7 +31,7 @@ interface WorkspacesCarouselProps {
 export function WorkspacesCarousel({ className }: WorkspacesCarouselProps) {
   const t = useTranslations();
 
-  const { data, isLoading, isError, error } = useGetWorkspacesQuery({
+  const { data, isLoading, isError } = useGetWorkspacesQuery({
     type: "team",
     limit: CAROUSEL_ITEMS_LIMIT,
   });
@@ -51,7 +52,7 @@ export function WorkspacesCarousel({ className }: WorkspacesCarouselProps) {
 
   if (isLoading) return <LoadingWorkspacesCarousel />;
 
-  if (isError) return <ErrorWorkspacesCarousel error={error} />;
+  if (isError) return <ErrorWorkspacesCarousel />;
 
   return (
     <>
@@ -78,7 +79,11 @@ export function WorkspacesCarousel({ className }: WorkspacesCarouselProps) {
             ))}
           </CarouselContent>
         ) : (
-          <div className="text-muted-foreground">{t("workspace.empty")}</div> // TODO add empty state design
+          <ContentState
+            layout="row"
+            icon={<Folder />}
+            title={t("workspace.empty")}
+          />
         )}
 
         <CarouselPrevious

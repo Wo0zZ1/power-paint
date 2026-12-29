@@ -17,6 +17,7 @@ export const EVENT_STREAMS = {
 export const userCreatedSchema = z.object({
   userId: z.guid(),
   name: z.string(),
+  registration: z.literal(true).optional(),
 });
 
 export const boardDeletedSchema = z.object({

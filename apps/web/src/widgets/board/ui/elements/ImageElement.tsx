@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/alt-text */
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import type { Ellipse } from "react-konva";
 import { Image, Rect, Text } from "react-konva";
 import { useImage } from "react-konva-utils";
@@ -24,6 +24,11 @@ export function ImageElement({ element, ...props }: ImageElementProps) {
   const [prevImage, setPrevImage] = useState<HTMLImageElement | undefined>();
   const [image, status] = useImage(element.imageUrl, "anonymous"); // TODO: handle auth properly
 
+  useEffect(() => {
+    if (status !== "loading")
+      useBoardStore.setState((s) => ({ imageRevision: s.imageRevision + 1 }));
+  }, [status, image]);
+
   if (image && prevImage !== image) setPrevImage(image);
 
   const dash = getDash(element.strokeType);
@@ -37,7 +42,9 @@ export function ImageElement({ element, ...props }: ImageElementProps) {
   const isFailed = isUploadFailed || status === "failed";
   const isLoaded = status === "loaded";
   const showPlaceholder =
-    !prevImage && (isUploading || isUploadFailed || !isLoaded);
+    props.visible !== false &&
+    !prevImage &&
+    (isUploading || isUploadFailed || !isLoaded);
   const placeholderSize = Math.min(element.width, element.height);
 
   const accentColor = isFailed ? "#ef4444" : "#a1a1aa";

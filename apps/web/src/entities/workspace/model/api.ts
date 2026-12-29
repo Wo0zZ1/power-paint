@@ -3,7 +3,12 @@ import type { Workspace, WorkspaceType } from "@power-paint/db";
 import { GET_BASE_API_URL, fetchInitWithCookies } from "@/shared/api";
 
 import type { CreateWorkspaceData, UpdateWorkspaceData } from "./schemas";
-import type { WorkspacesPage, WorkspaceWithAccess } from "./types";
+import type {
+  WorkspaceActivityPage,
+  WorkspaceActivityQuery,
+  WorkspacesPage,
+  WorkspaceWithAccess,
+} from "./types";
 
 export const url = GET_BASE_API_URL() + "/workspaces";
 
@@ -33,6 +38,33 @@ const fetchWorkspaces = async ({
 
   if (!response.ok) throw new Error("Failed to fetch workspaces");
 
+  return response.json();
+};
+
+const fetchActivity = async ({
+  workspaceId,
+  cursor,
+  limit,
+  cookieString,
+  signal,
+}: Partial<WorkspaceActivityQuery> & {
+  workspaceId: string;
+  cookieString?: string;
+  signal?: AbortSignal;
+}): Promise<WorkspaceActivityPage> => {
+  const params = new URLSearchParams();
+  if (cursor !== undefined) params.set("cursor", cursor);
+  if (limit !== undefined) params.set("limit", String(limit));
+
+  const path = `${url}/${encodeURIComponent(workspaceId)}/activity`;
+  const response = await fetch(params.size ? `${path}?${params}` : path, {
+    ...fetchInitWithCookies({ cookieString }),
+    credentials: "include",
+    signal,
+  });
+  if (response.status === 401 || response.status === 403)
+    throw new Error("WORKSPACE_ACTIVITY_FORBIDDEN");
+  if (!response.ok) throw new Error("Failed to fetch workspace activity");
   return response.json();
 };
 
@@ -119,6 +151,7 @@ const removeWorkspace = async (
 };
 
 export const WorkspacesApi = {
+  getActivity: fetchActivity,
   getAll: fetchWorkspaces,
   getOne: fetchWorkspace,
   createOne: createWorkspace,

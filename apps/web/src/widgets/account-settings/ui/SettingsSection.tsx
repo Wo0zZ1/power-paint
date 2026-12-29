@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@/shared/lib/utils";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+} from "@/shared/ui/card";
 
 interface SettingsSectionProps {
   title: string;
@@ -16,13 +21,18 @@ export function SettingsSection({
   className,
 }: SettingsSectionProps) {
   return (
-    <section
-      className={cn("bg-accent p-3 xs:p-4 md:p-5 rounded-2xl", className)}
-    >
-      <h2 className="text-xl sm:text-2xl font-semibold">{title}</h2>
-      <p className="text-sm text-muted-foreground mt-1 mb-6">{description}</p>
-
-      {children}
+    <section className={className}>
+      <Card className="gap-5 sm:py-6">
+        <CardHeader className="sm:px-6">
+          <h2 className="text-lg font-semibold leading-tight tracking-tight">
+            {title}
+          </h2>
+          <CardDescription className="leading-snug">
+            {description}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="min-w-0 sm:px-6">{children}</CardContent>
+      </Card>
     </section>
   );
 }

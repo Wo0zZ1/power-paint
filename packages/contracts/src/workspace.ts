@@ -1,5 +1,6 @@
 import type {
   Workspace as PrismaWorkspace,
+  WorkspaceActivityKind,
   WorkspaceMember,
 } from "@power-paint/db";
 import { MemberRole, WorkspaceType } from "@power-paint/db";
@@ -90,6 +91,22 @@ export const workspacesQuerySchema = z.object({
 });
 
 export type WorkspacesQuery = z.infer<typeof workspacesQuerySchema>;
+
+export const workspaceActivityQuerySchema = workspacesQuerySchema
+  .pick({ limit: true })
+  .extend({ cursor: z.string().min(1).max(512).optional() });
+
+export type WorkspaceActivityQuery = z.infer<typeof workspaceActivityQuerySchema>;
+
+export interface WorkspaceActivityPage {
+  items: {
+    id: string;
+    kind: WorkspaceActivityKind;
+    createdAt: string;
+    actor: Pick<PublicUser, "id" | "name" | "image"> | null;
+  }[];
+  nextCursor: string | null;
+}
 
 export interface WorkspacesPage {
   items: WorkspaceWithAccess[];

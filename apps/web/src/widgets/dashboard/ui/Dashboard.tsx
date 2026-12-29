@@ -22,7 +22,7 @@ export function Dashboard({
   const search = useResourceSearch(initial);
   const t = useTranslations("resources");
   return (
-    <main className="space-y-7">
+    <main className="flex min-w-0 grow flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">{t(view)}</h1>
         <DashboardCreate workspaceId={search.filters.workspaceId} />

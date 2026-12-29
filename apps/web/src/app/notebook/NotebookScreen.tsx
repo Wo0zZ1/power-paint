@@ -1,7 +1,7 @@
 "use client";
 
 import type { AccessRole } from "@power-paint/contracts";
-import { Share, ArrowUp, ArrowDown, X } from "lucide-react";
+import { BookOpen, Share, ArrowUp, ArrowDown, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -12,10 +12,9 @@ import { useSession } from "@/shared/session";
 import { useOfflineActor } from "@/shared/session/offlineActor";
 import {
   Button,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
+  ContentState,
+  LoadingState,
+  RetryState,
   Spinner,
 } from "@/shared/ui";
 
@@ -131,42 +130,22 @@ export function NotebookScreen({ notebookId }: { notebookId: string }) {
     [results, match, currentPage?.id],
   );
   if ((notebookQuery.isPending && online) || isPending) {
-    return (
-      <div
-        className="flex min-h-svh items-center justify-center gap-2"
-        role="status"
-        aria-label={t("loading")}
-      >
-        <Spinner
-          role="presentation"
-          aria-hidden="true"
-          aria-label={undefined}
-        />
-        <span>{t("loading")}</span>
-      </div>
-    );
+    return <LoadingState label={t("loading")} />;
   }
 
   if (isError || !entry) {
     return (
-      <Empty className="min-h-svh">
-        <EmptyHeader>
-          <EmptyTitle>{t("errors.unavailable.title")}</EmptyTitle>
-          <EmptyDescription>
-            {t("errors.unavailable.description")}
-          </EmptyDescription>
-        </EmptyHeader>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            void notebookQuery.refetch();
-            void refetch();
-          }}
-        >
-          {t("errors.unavailable.retry")}
-        </Button>
-      </Empty>
+      <RetryState
+        layout="page"
+        title={t("errors.unavailable.title")}
+        description={t("errors.unavailable.description")}
+        label={t("errors.unavailable.retry")}
+        busy={notebookQuery.isFetching}
+        onRetry={() => {
+          void notebookQuery.refetch();
+          void refetch();
+        }}
+      />
     );
   }
 
@@ -194,14 +173,13 @@ export function NotebookScreen({ notebookId }: { notebookId: string }) {
 
   if (!currentPage) {
     return (
-      <Empty className="min-h-svh">
+      <ContentState
+        layout="page"
+        icon={<BookOpen />}
+        title={notebook.name}
+        description={t("notebook.page.emptyNotebook")}
+      >
         {recovery}
-        <EmptyHeader>
-          <EmptyTitle>{notebook.name}</EmptyTitle>
-          <EmptyDescription>
-            {t("notebook.page.emptyNotebook")}
-          </EmptyDescription>
-        </EmptyHeader>
         {createError && (
           <p role="alert" className="text-sm text-destructive">
             {t("errors.unknown_error")}
@@ -220,12 +198,12 @@ export function NotebookScreen({ notebookId }: { notebookId: string }) {
         {canEdit && actorId && online && (
           <DeletedPages actorId={actorId} notebookId={notebookId} />
         )}
-      </Empty>
+      </ContentState>
     );
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col bg-background text-foreground">
+    <div className="relative flex grow flex-col bg-background text-foreground">
       {online && user && freshNotebook && (
         <RecordOpen kind="notebook" resourceId={notebookId} actorId={user.id} />
       )}

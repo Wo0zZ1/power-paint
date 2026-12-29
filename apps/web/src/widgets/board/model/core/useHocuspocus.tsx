@@ -1,6 +1,6 @@
 import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
 import { useEffect } from "react";
-import { UndoManager } from "yjs";
+import { UndoManager, type Array as YArray } from "yjs";
 
 import { DEFAULT_CAPTURE_TIMEOUT } from "@/shared/constants";
 
@@ -11,17 +11,14 @@ import {
   type ElementType,
 } from "../types";
 
+import { ELEMENT_POINTS_ROOT } from "./elementPoints";
+import { createElementSync } from "./elementSync";
 import { useBoardStore } from "./useBoardStore";
 
 interface UseHocuspocusProps {
   userAwareness: UserAwareness;
   boardId: string;
 }
-
-const normalizeElement = (element: ElementType): ElementType => ({
-  ...element,
-  zIndex: element.zIndex ?? 0,
-});
 
 export const useHocuspocus = ({
   userAwareness,
@@ -42,24 +39,16 @@ export const useHocuspocus = ({
 
     const ydoc = provider.document;
     const yElements = ydoc.getMap<ElementType>("elements");
+    const yElementPoints = ydoc.getMap<YArray<number>>(ELEMENT_POINTS_ROOT);
     const yGlobals = ydoc.getMap("globals");
 
     // Сохраняем Yjs-ссылки в стор
     useBoardStore.setState({ provider, yElements, yGlobals });
 
     // ── Синхронизация элементов ──
-    const onElementsChange = () => {
-      const normalizedElements = new Map(
-        Array.from(yElements, ([id, element]) => [
-          id,
-          normalizeElement(element),
-        ]),
-      );
-
-      useBoardStore.setState({ elements: normalizedElements });
-    };
-    yElements.observe(onElementsChange);
-    onElementsChange();
+    const elementSync = createElementSync(yElements, useBoardStore.setState);
+    useBoardStore.setState({ elementSync });
+    window.addEventListener("pagehide", elementSync.flush);
 
     // ── Синхронизация глобальных настроек ──
     const onGlobalsChange = () => {
@@ -77,7 +66,7 @@ export const useHocuspocus = ({
     useBoardStore.setState({ clientID: provider.awareness?.clientID });
 
     // ── Undo / Redo ──
-    const undoManager = new UndoManager([yElements, yGlobals], {
+    const undoManager = new UndoManager([yElements, yElementPoints, yGlobals], {
       captureTimeout: DEFAULT_CAPTURE_TIMEOUT,
     });
 
@@ -92,7 +81,19 @@ export const useHocuspocus = ({
     undoManager.on("stack-item-popped", updateUndoRedoState);
     useBoardStore.setState({ undoManager });
 
-    const onAwarenessChange = () => {
+    const onAwarenessChange = (changes?: {
+      added: number[];
+      updated: number[];
+      removed: number[];
+    }) => {
+      if (
+        changes &&
+        !changes.added.length &&
+        !changes.removed.length &&
+        changes.updated.length === 1 &&
+        changes.updated[0] === provider.awareness?.clientID
+      )
+        return;
       const states = provider.awareness?.getStates();
 
       const others = new Map() as AwarenessMap;
@@ -101,10 +102,12 @@ export const useHocuspocus = ({
       });
       useBoardStore.setState({ awareness: others });
     };
+    onAwarenessChange();
     provider.awareness?.on("change", onAwarenessChange);
 
     return () => {
-      yElements.unobserve(onElementsChange);
+      window.removeEventListener("pagehide", elementSync.flush);
+      elementSync.destroy();
       yGlobals.unobserve(onGlobalsChange);
       undoManager.off("stack-item-added", updateUndoRedoState);
       undoManager.off("stack-item-popped", updateUndoRedoState);

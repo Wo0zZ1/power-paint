@@ -7,16 +7,21 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common'
-import { AccessRole } from '@power-paint/contracts'
+import {
+	AccessRole,
+	accessRecipients,
+	decodeSearchCursor,
+	encodeSearchCursor,
+} from '@power-paint/contracts'
 import type {
 	BoardsQuery,
 	BoardsSearchQuery,
 	BoardsSearchResponse,
 	BoardWithAccess,
+	SearchCursor,
 } from '@power-paint/contracts'
 import { AccessLevel } from '@power-paint/db'
 import type { Prisma } from '@power-paint/db'
-import { z } from 'zod'
 
 import { AccessService } from '../access/access.service'
 import { CONFIG } from '../config'
@@ -32,44 +37,13 @@ const searchOrderBy = {
 	name: [{ name: 'asc' }, { id: 'asc' }],
 } satisfies Record<BoardsSearchQuery['sort'], Prisma.BoardOrderByWithRelationInput[]>
 
-// В Prisma id хранится как строка. Cursor должен работать и для ранее записанных id.
-const cursorIdSchema = z.string().min(1).refine(value => !value.includes('\0'))
-const searchCursorSchema = z.discriminatedUnion('sort', [
-	z.object({
-		sort: z.literal('updated'),
-		value: z.iso.datetime({ precision: 3 }),
-		id: cursorIdSchema,
-	}),
-	z.object({
-		sort: z.literal('name'),
-		value: z.string().refine(value => !value.includes('\0')),
-		id: cursorIdSchema,
-	}),
-])
-
-function decodeSearchCursor(cursor: string, sort: BoardsSearchQuery['sort']) {
-	const bytes = Buffer.from(cursor, 'base64url')
-	if (bytes.toString('base64url') !== cursor) {
-		throw new BadRequestException('Invalid board search cursor')
-	}
-
-	let data: unknown
-	try {
-		data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
-	} catch {
-		throw new BadRequestException('Invalid board search cursor')
-	}
-
-	const result = searchCursorSchema.safeParse(data)
-	if (!result.success || result.data.sort !== sort) {
-		throw new BadRequestException('Invalid board search cursor')
-	}
-	return result.data
+function decodeBoardSearchCursor(cursor: string, sort: BoardsSearchQuery['sort']) {
+	const decoded = decodeSearchCursor(cursor, sort)
+	if (!decoded) throw new BadRequestException('Invalid board search cursor')
+	return decoded
 }
 
-function afterSearchCursor(
-	cursor: z.infer<typeof searchCursorSchema>,
-): Prisma.BoardWhereInput {
+function afterSearchCursor(cursor: SearchCursor): Prisma.BoardWhereInput {
 	if (cursor.sort === 'name') {
 		return {
 			OR: [
@@ -136,7 +110,7 @@ export class BoardsService {
 				})
 		}
 		if (cursor !== undefined) {
-			conditions.push(afterSearchCursor(decodeSearchCursor(cursor, sort)))
+			conditions.push(afterSearchCursor(decodeBoardSearchCursor(cursor, sort)))
 		}
 
 		if (access === 'owned' || access === 'shared') {
@@ -168,13 +142,11 @@ export class BoardsService {
 		const page = boards.slice(0, limit)
 		const last = boards.length > limit ? page.at(-1) : undefined
 		const nextCursor = last
-			? Buffer.from(
-					JSON.stringify({
-						sort,
-						value: sort === 'name' ? last.name : last.updatedAt.toISOString(),
-						id: last.id,
-					}),
-				).toString('base64url')
+			? encodeSearchCursor({
+					sort,
+					value: sort === 'name' ? last.name : last.updatedAt.toISOString(),
+					id: last.id,
+				})
 			: null
 
 		return { items: await this.withAccess(page, userId), nextCursor }
@@ -246,7 +218,7 @@ export class BoardsService {
 		data: UpdateBoardDto,
 		userId: string,
 	): Promise<BoardWithAccess> {
-		const accessRole = await this.requireRole(id, userId, AccessRole.ADMIN)
+		const { accessRole, board } = await this.requireRole(id, userId, AccessRole.ADMIN)
 
 		// Передать доску может только владелец: иначе администратор назначил бы
 		// владельцем себя и получил право удаления.
@@ -258,9 +230,15 @@ export class BoardsService {
 			...(data.ownerId ? [data.ownerId] : []),
 		])
 
+		const recipients = accessRecipients(board, data)
 		const updated = await this.boards.update(
 			id,
-			{ name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId },
+			{
+				name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId,
+				...(recipients.length && {
+					notices: { create: recipients.map(recipientId => ({ recipientId, kind: 'board_access' })) },
+				}),
+			},
 			data.members,
 		)
 
@@ -272,6 +250,14 @@ export class BoardsService {
 			this.events.boardAccessChanged({ boardId: id })
 
 		return { board: { ...updated, members }, accessRole }
+	}
+
+	notifications(actor: string) {
+		return this.boards.notifications(actor)
+	}
+
+	readNotice(actor: string, id: string) {
+		return this.boards.readNotice(actor, id)
 	}
 
 	trashed(actor: string) {
@@ -364,6 +350,6 @@ export class BoardsService {
 
 		if (AccessRole[accessRole] < minimum) throw new ForbiddenException()
 
-		return accessRole
+		return { accessRole, board }
 	}
 }

@@ -5,7 +5,10 @@ export { useInvertableColor } from "./useInvertableColor";
 export { useLocalStorage } from "./useLocalStorage";
 export { useMultiStepForm, type StepConfig } from "./useMultiStepForm";
 export { useNumberInput } from "./useNumberInput";
-export { useThrottledCallback } from "./useThrottledCallback";
+export {
+  useThrottledCallback,
+  useFlushableFrame,
+} from "./useThrottledCallback";
 export { useTooltip } from "./useTooltip";
 export { useWindowSize } from "./useWindowSize";
 export { useOnClickOutside } from "./useOnClickOutside";

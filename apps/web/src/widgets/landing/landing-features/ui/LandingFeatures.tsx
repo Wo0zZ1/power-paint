@@ -10,7 +10,6 @@ import * as motion from "motion/react-client";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
-import { cn } from "@/shared/lib/utils";
 import {
   Tooltip,
   TooltipContent,
@@ -23,32 +22,24 @@ interface FeatureTipProps {
   description: string;
   icon: ReactNode;
   delay?: number;
-  className?: string;
 }
 
-function FeatureTip({
-  title,
-  description,
-  icon,
-  delay = 0,
-  className,
-}: FeatureTipProps) {
+function FeatureTip({ title, description, icon, delay = 0 }: FeatureTipProps) {
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger className="cursor-help" asChild>
-          <motion.div
+          <motion.button
+            type="button"
+            className="flex w-full flex-col items-center gap-2 rounded-md p-2 text-center text-xs leading-4 text-balance hyphens-auto [overflow-wrap:anywhere] transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm [&_svg]:size-7 [&_svg]:stroke-[1.6]"
             initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             viewport={{ once: true }}
-            whileHover={{ opacity: 0.7 }}
             transition={{ delay }}
           >
-            <div className="flex flex-col items-center gap-2.5 hover:opacity-70 transition-opacity">
-              <span>{icon}</span>
-              <p className={cn("text-xs text-center", className)}>{title}</p>
-            </div>
-          </motion.div>
+            {icon}
+            <span>{title}</span>
+          </motion.button>
         </TooltipTrigger>
 
         <TooltipContent className="text-center max-w-50">
@@ -96,14 +87,14 @@ export function LandingFeatures() {
   ];
 
   return (
-    <ul className="mt-8 md:mt-32 w-full gap-y-6 gap-x-1 grid grid-cols-1 min-[320px]:grid-cols-2 xs:grid-cols-3 lg:grid-cols-6 text-muted-foreground">
+    <ul className="mt-8 grid w-full grid-cols-2 min-[360px]:grid-cols-3 gap-x-1 gap-y-3 text-muted-foreground lg:mt-12 lg:grid-cols-6">
       {FEATURES.map((feature, index) => (
         <li key={feature.title}>
           <FeatureTip
             title={feature.title}
             description={feature.description}
             icon={feature.icon}
-            delay={0.5 + index * 0.1}
+            delay={0.35 + index * 0.05}
           />
         </li>
       ))}

@@ -1,8 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import { CircleAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Button, Dialog, DialogContent, DialogTitle } from "@/shared/ui";
+import {
+  Button,
+  ContentState,
+  LoadingState,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/shared/ui";
 
 import {
   NotebookPagesApi,
@@ -40,20 +48,30 @@ export function DeletedPages({
         {t("notebook.editor.trashPages")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent aria-describedby={undefined}>
+        <DialogContent
+          aria-describedby={undefined}
+          SRCloseText={t("library.close")}
+        >
           <DialogTitle>{t("notebook.editor.trashPages")}</DialogTitle>
           {(list.isError || restore.isError) && (
-            <p role="alert">{t("errors.unknown_error")}</p>
+            <ContentState
+              layout="row"
+              error
+              icon={<CircleAlert />}
+              title={t("errors.unknown_error")}
+            />
           )}
           {list.isFetching ? (
-            <p role="status">{t("loading")}</p>
+            <LoadingState label={t("loading")} />
           ) : (
             !list.isError && (
               <div className="max-h-[60svh] overflow-y-auto">
                 {!list.data?.length && (
-                  <p className="text-sm text-muted-foreground">
-                    {t("notebook.editor.noDeleted")}
-                  </p>
+                  <ContentState
+                    layout="panel"
+                    icon={<Trash2 />}
+                    title={t("notebook.editor.noDeleted")}
+                  />
                 )}
                 {list.data?.map((page) => (
                   <div

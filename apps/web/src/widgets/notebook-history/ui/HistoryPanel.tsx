@@ -15,7 +15,8 @@ import {
   Input,
   Label,
   ScrollArea,
-  Spinner,
+  RetryState,
+  LoadingState,
 } from "@/shared/ui";
 
 import { useCreateNotebookVersionMutation } from "@/entities/notebook-page/model/mutations";
@@ -118,17 +119,15 @@ export function HistoryPanel({
           aria-label={t("history")}
           className="flex flex-col gap-1 p-3"
         >
-          {versions.isPending && (
-            <Spinner role="status" aria-label={t("loading")} />
-          )}
+          {versions.isPending && <LoadingState label={t("loading")} />}
           {versions.isError && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void versions.refetch()}
-            >
-              {t("errors.unavailable.retry")}
-            </Button>
+            <RetryState
+              layout="panel"
+              title={t("errors.unknown_error")}
+              label={t("errors.unavailable.retry")}
+              busy={versions.isFetching}
+              onRetry={() => void versions.refetch()}
+            />
           )}
           {versions.data?.map((version) => (
             <Button

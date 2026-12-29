@@ -1,4 +1,5 @@
 jest.mock("../extensions/database", () => ({ fetchDocumentState: jest.fn() }));
+jest.mock("../pool", () => ({ getPool: jest.fn() }));
 jest.mock("@power-paint/events", () => ({
   createPublisher: jest.fn(() => ({
     publish: jest.fn(),
@@ -13,6 +14,7 @@ import { createPublisher } from "@power-paint/events";
 import * as Y from "yjs";
 
 import { fetchDocumentState } from "../extensions/database";
+import { getPool } from "../pool";
 
 import { handleDocumentRequest } from "./state";
 
@@ -33,6 +35,33 @@ const request = (name: string) =>
   }) as IncomingMessage;
 
 describe("Document state API", () => {
+  test.each(["", "notebook-page:"])(
+    "после очистки корзины запрашивает проверку существования документа %s",
+    async (prefix) => {
+      const name = prefix + crypto.randomUUID();
+      const query = jest.fn().mockResolvedValue({ rowCount: 1 });
+      (getPool as jest.Mock).mockReturnValue({ query });
+      const req = request(name);
+      req.method = "POST";
+      req.url += "/recheck";
+      const response = createResponse();
+      await handleDocumentRequest({
+        request: req,
+        response,
+        instance: { documents: new Map() },
+      } as never);
+      expect(response.writeHead).toHaveBeenCalledWith(204);
+      expect(query).toHaveBeenCalledWith(
+        expect.stringMatching(/UPDATE .* SET copy_check_at = NOW\(\)/),
+        [name],
+      );
+      query.mockClear();
+      req.headers.authorization = "Bearer invalid";
+      await handleDocumentRequest({ request: req, response } as never);
+      expect(response.writeHead).toHaveBeenLastCalledWith(401);
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
   test("Смена доступа закрывает WebSocket только выбранных страниц с кодом 4403", async () => {
     const id = crypto.randomUUID();
     const transportClose = jest.fn(),

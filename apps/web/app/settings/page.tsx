@@ -21,10 +21,12 @@ export default async function SettingsPage() {
   if (!session) redirect(ROUTES.SIGNIN);
 
   return (
-    <div className="flex flex-col grow container mx-auto my-8 px-4">
-      <h1 className="text-4xl font-bold">{t("title")}</h1>
+    <div className="mx-auto my-8 flex w-full max-w-4xl grow flex-col px-4 sm:px-6">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        {t("title")}
+      </h1>
 
-      <p className="font-mono text-md text-muted-foreground mt-2 mb-12">
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
         {t("description")}
       </p>
 

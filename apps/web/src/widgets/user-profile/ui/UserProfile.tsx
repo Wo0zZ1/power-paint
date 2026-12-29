@@ -25,39 +25,47 @@ export async function UserProfile({
   ]);
 
   return (
-    <article className={cn("border-b pb-6", className)}>
-      <div className="flex flex-wrap items-center gap-4">
-        <UserAvatar
-          size="default"
-          src={user.image}
-          fallback={user.name}
-          className="size-16 sm:size-20 **:data-[slot=avatar-fallback]:text-2xl"
-        />
+    <article
+      className={cn(
+        "grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 border-b pb-6 sm:grid-cols-[auto_1fr_auto] sm:gap-y-3",
+        className,
+      )}
+    >
+      <UserAvatar
+        size="default"
+        src={user.image}
+        fallback={user.name}
+        className="size-16 sm:row-span-2 sm:size-24 **:data-[slot=avatar-fallback]:text-2xl"
+      />
 
-        <div className="min-w-0 flex-1 basis-40">
-          <h1 className="text-xl sm:text-2xl font-semibold break-words">
-            {user.name}
-          </h1>
-          {isOwn && (
-            <p className="text-sm text-muted-foreground break-all">
-              {viewer.email}
-            </p>
-          )}
-        </div>
-
+      <div className="min-w-0 space-y-1">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight break-words">
+          {user.name}
+        </h1>
         {isOwn && (
-          <Button className="w-full sm:w-auto" variant="outline" data-icon="inline-start" asChild>
-            <Link href={ROUTES.SETTINGS}>
-              <Settings />
-              {t("edit")}
-            </Link>
-          </Button>
+          <p className="text-sm text-muted-foreground break-all">
+            {viewer.email}
+          </p>
         )}
       </div>
 
-      <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm sm:pl-24">
+      {isOwn && (
+        <Button
+          className="col-span-full row-start-3 w-full sm:col-span-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:w-auto"
+          variant="outline"
+          data-icon="inline-start"
+          asChild
+        >
+          <Link href={ROUTES.SETTINGS}>
+            <Settings />
+            {t("edit")}
+          </Link>
+        </Button>
+      )}
+
+      <dl className="col-span-full flex flex-wrap gap-x-6 gap-y-3 text-sm sm:col-start-2 sm:col-end-3">
         <div>
-          <dt className="text-muted-foreground">{t("cursor_color")}</dt>
+          <dt className="text-xs text-muted-foreground">{t("cursor_color")}</dt>
           <dd className="mt-1 flex items-center gap-2">
             <ColorSwatch
               color={user.preferredColor}
@@ -68,7 +76,7 @@ export async function UserProfile({
         </div>
 
         <div>
-          <dt className="text-muted-foreground">{t("joined")}</dt>
+          <dt className="text-xs text-muted-foreground">{t("joined")}</dt>
           <dd className="flex items-center gap-2 mt-1">
             <CalendarDays className="size-4 text-muted-foreground" />
             {format.dateTime(new Date(user.created_at), { dateStyle: "long" })}

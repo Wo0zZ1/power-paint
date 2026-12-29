@@ -253,6 +253,18 @@
     "welcome": "Welcome to your Dashboard."
   },
   "workspace": {
+    "activity": {
+      "title": "Team activity",
+      "period": "{name} over the last 30 days",
+      "empty": "No activity in the last 30 days",
+      "denied": "Only team members can view activity",
+      "unknown": "Deleted user",
+      "created": "Workspace created",
+      "renamed": "Workspace renamed",
+      "access_changed": "Access level changed",
+      "owner_changed": "Ownership transferred",
+      "members_changed": "Team members or roles changed"
+    },
     "errors": {
       "name_too_short": "Name must be at least 3 characters long",
       "name_too_long": "Name must be less than 25 characters long",
@@ -360,7 +372,8 @@
   },
   "materials": {
     "workspaceBlocked": "This workspace has boards in Trash. Their owners must restore them first.",
-    "trashNotice": "The notebook “{name}” will move to Trash. Its owner can restore it from the dashboard.",
+    "expires": "Permanent deletion on {date}",
+    "trashNotice": "The notebook “{name}” will move to Trash. Its owner can restore it from the dashboard for 30 days.",
     "done": {
       "move": "Material moved",
       "invite": "Invitation sent",
@@ -390,6 +403,14 @@
     "noPeople": "No users found"
   },
   "inbox": {
+    "welcome": "Welcome to Power Paint!",
+    "board_access": "Board access changed",
+    "workspace_access": "Workspace access changed",
+    "notebook_access": "Notebook access changed",
+    "board_trash": "Board moved to Trash",
+    "notebook_trash": "Notebook moved to Trash",
+    "board_deleted": "Board permanently deleted",
+    "notebook_deleted": "Notebook permanently deleted",
     "label": "Notifications, unread {count}",
     "title": "Notifications",
     "unread": "Unread",
@@ -597,7 +618,7 @@
       "title": "Delete Board",
       "description": "Are you sure you want to delete this board?",
       "warning": "Warning",
-      "warningDescription": "The board will move to Trash. Its owner can restore it from the dashboard.",
+      "warningDescription": "The board will move to Trash. Its owner can restore it from the dashboard for 30 days.",
       "inputLabel": "To confirm, enter \"{boardName}\" in the field below:",
       "inputPlaceholder": "Enter board name"
     }

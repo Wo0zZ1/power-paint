@@ -253,6 +253,18 @@
     "welcome": "Willkommen in deiner Übersicht."
   },
   "workspace": {
+    "activity": {
+      "title": "Teamaktivitäten",
+      "period": "{name} in den letzten 30 Tagen",
+      "empty": "Keine Aktivitäten in den letzten 30 Tagen",
+      "denied": "Nur Teammitglieder können Aktivitäten sehen",
+      "unknown": "Gelöschtes Konto",
+      "created": "Arbeitsbereich erstellt",
+      "renamed": "Arbeitsbereich umbenannt",
+      "access_changed": "Zugriff geändert",
+      "owner_changed": "Eigentümer gewechselt",
+      "members_changed": "Teammitglieder oder Rollen geändert"
+    },
     "errors": {
       "name_too_short": "Der Name muss mindestens 3 Zeichen lang sein",
       "name_too_long": "Der Name muss weniger als 25 Zeichen lang sein",
@@ -360,7 +372,8 @@
   },
   "materials": {
     "workspaceBlocked": "Dieser Arbeitsbereich enthält Boards im Papierkorb. Ihre Eigentümer müssen sie zuerst wiederherstellen.",
-    "trashNotice": "Das Notizbuch „{name}“ wird in den Papierkorb verschoben. Sein Eigentümer kann es über die Übersicht wiederherstellen.",
+    "expires": "Endgültige Löschung am {date}",
+    "trashNotice": "Das Notizbuch „{name}“ wird in den Papierkorb verschoben. Der Eigentümer kann es 30 Tage lang auf der Startseite wiederherstellen.",
     "done": {
       "move": "Inhalt verschoben",
       "invite": "Einladung gesendet",
@@ -390,6 +403,14 @@
     "noPeople": "Keine Benutzer gefunden"
   },
   "inbox": {
+    "welcome": "Willkommen bei Power Paint!",
+    "board_access": "Zugriff auf das Board geändert",
+    "workspace_access": "Zugriff auf den Arbeitsbereich geändert",
+    "notebook_access": "Zugriff auf das Notizbuch geändert",
+    "board_trash": "Board im Papierkorb",
+    "notebook_trash": "Notizbuch im Papierkorb",
+    "board_deleted": "Board endgültig gelöscht",
+    "notebook_deleted": "Notizbuch endgültig gelöscht",
     "label": "Benachrichtigungen, ungelesen {count}",
     "title": "Benachrichtigungen",
     "unread": "Ungelesen",
@@ -597,7 +618,7 @@
       "title": "Board löschen",
       "description": "Möchtest du dieses Board wirklich löschen?",
       "warning": "Warnung",
-      "warningDescription": "Das Board wird in den Papierkorb verschoben. Sein Eigentümer kann es über die Übersicht wiederherstellen.",
+      "warningDescription": "Das Board wird in den Papierkorb verschoben. Der Eigentümer kann es 30 Tage lang auf der Startseite wiederherstellen.",
       "inputLabel": "Zur Bestätigung gib „{boardName}“ in das Feld unten ein:",
       "inputPlaceholder": "Boardnamen eingeben"
     }

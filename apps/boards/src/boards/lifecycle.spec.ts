@@ -25,5 +25,16 @@ test('Удаление сохраняет данные, перенос и вос
  await repo.move('id','owner','area')
  expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:null},data:{workspaceId:'area'}}))
  await repo.restore('id','owner')
- expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:{isNot:null}},data:{trash:{delete:true}}}))
+ expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:{deletedAt:{gt:expect.any(Date)}}},data:{trash:{delete:true}}}))
+})
+
+test('ровно через 30 суток удалённый материал нельзя вернуть или увидеть в корзине', async () => {
+ jest.useFakeTimers({now:new Date('2026-03-15T12:15:17.001Z')})
+ try {
+  const live = {deletedAt:{gt:new Date('2026-02-13T12:15:17.001Z')}}
+  await repo.trashed('owner')
+  expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({where:{ownerId:'owner',trash:live}}))
+  await repo.restore('id','owner')
+  expect(update).toHaveBeenLastCalledWith(expect.objectContaining({where:{id:'id',ownerId:'owner',trash:live}}))
+ } finally { jest.useRealTimers() }
 })

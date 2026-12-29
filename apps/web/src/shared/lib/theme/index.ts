@@ -1,4 +1,4 @@
-export { useTheme } from "./useTheme";
+export { ThemeProvider, useTheme } from "./useTheme";
 export { getSystemTheme } from "./getSystemTheme";
 export type { Theme } from "./config";
 export {

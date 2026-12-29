@@ -1,5 +1,5 @@
 "use client";
-import { MoreHorizontal } from "lucide-react";
+import { FolderOpen, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,7 +18,7 @@ import {
 } from "@/shared/ui";
 
 import { BoardCardImage } from "@/entities/board/ui/BoardCardImage";
-import { WorkspaceCardImage } from "@/entities/workspace/ui/WorkspaceCardImage";
+import { canViewActivity, WorkspaceActivity } from "@/entities/workspace";
 
 import { ChangeBoardAccessModal } from "@/features/change-board-access";
 import { ChangeWorkspaceAccessModal } from "@/features/change-workspace-access";
@@ -49,6 +49,11 @@ export function ResourceCard({
   const duplicate = useDuplicateResource();
   const canCopy = user && item.kind !== "workspace";
   const [action, setAction] = useState<Action>();
+  const [activityOpen, setActivityOpen] = useState(false);
+  const activity =
+    user &&
+    item.kind === "workspace" &&
+    canViewActivity(item.value.workspace, user.id);
   const row =
     item.kind === "board"
       ? item.value.board
@@ -69,53 +74,70 @@ export function ResourceCard({
   const close = () => setAction(undefined);
   return (
     <article className="h-full">
-      <Card className="relative h-full gap-0 overflow-hidden p-0">
+      <Card className="relative h-full gap-0 overflow-hidden p-0 transition-shadow hover:shadow-md focus-within:ring-ring">
         {item.kind === "board" ? (
           <BoardCardImage boardId={row.id} updatedAt={row.updatedAt} />
         ) : item.kind === "workspace" ? (
-          <WorkspaceCardImage workspaceId={row.id} />
+          <div className="flex aspect-video items-center justify-center bg-muted/60">
+            <FolderOpen
+              aria-hidden
+              className="size-14 stroke-[1.25] text-muted-foreground"
+            />
+          </div>
         ) : (
           <NotebookPreview titles={item.value.pageTitles} />
         )}
         <Badge
-          variant="secondary"
-          className="absolute left-3 top-3 pointer-events-none"
+          variant="outline"
+          className="pointer-events-none absolute top-3 left-3 rounded-md bg-background/95 text-foreground"
         >
           {t("resources." + item.kind)}
         </Badge>
-        <div className="space-y-1 p-3">
-          <h3 className="truncate font-medium">
+        <div className="space-y-1.5 border-t px-4 py-3">
+          <h3 className="truncate text-base font-medium tracking-tight">
             <Link href={href} className="after:absolute after:inset-0">
               {row.name}
             </Link>
           </h3>
-          <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-            {workspaceName && <span>{workspaceName}</span>}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            {workspaceName && (
+              <span className="min-w-0 max-w-full truncate">
+                {workspaceName}
+              </span>
+            )}
             {item.kind === "notebook" && (
               <span>
                 {t("resources.pages", { count: item.value.pageCount })}
               </span>
             )}
-            <time dateTime={new Date(row.updatedAt).toISOString()}>
+            <time
+              className="whitespace-nowrap"
+              dateTime={new Date(row.updatedAt).toISOString()}
+            >
               {format.dateTime(new Date(row.updatedAt), {
                 dateStyle: "medium",
               })}
             </time>
           </div>
         </div>
-        {(canManage || canCopy) && (
+        {(canManage || canCopy || activity) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 size="icon-sm"
                 variant="secondary"
                 aria-label={t("resources.actions", { name: row.name })}
-                className="absolute right-2 top-2"
+                className="absolute right-2 top-2 border bg-background/95 text-foreground shadow-xs hover:bg-accent"
               >
                 <MoreHorizontal />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              {activity && (
+                <DropdownMenuItem onSelect={() => setActivityOpen(true)}>
+                  {t("workspace.activity.title")}
+                </DropdownMenuItem>
+              )}
               {user && item.kind !== "workspace" && (
                 <FavoriteMenu
                   actor={user.id}
@@ -148,6 +170,13 @@ export function ResourceCard({
           </DropdownMenu>
         )}
       </Card>
+      {activityOpen && activity && (
+        <WorkspaceActivity
+          workspace={item.value.workspace}
+          actorId={user.id}
+          onClose={() => setActivityOpen(false)}
+        />
+      )}
       {mode && owner && (
         <MaterialDialog
           mode={mode}

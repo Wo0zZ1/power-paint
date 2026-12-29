@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/shared/ui/table";
 
+import styles from "./comparison.module.css";
 import { ContentStep } from "./ContentStep";
 import { FeatureCard } from "./FeatureCard";
 
@@ -66,7 +67,7 @@ export function LandingShowcase() {
     return () => ro.disconnect();
   }, []);
 
-  const totalHeight = contentHeight + vh * 2;
+  const totalHeight = contentHeight + vh * 1.5;
 
   // ---- scroll tracking ----
   useEffect(() => {
@@ -102,7 +103,7 @@ export function LandingShowcase() {
   const firstScreenEnd = vh;
 
   // начало последнего экрана
-  const lastScreenStart = totalHeight - vh * 2;
+  const lastScreenStart = totalHeight - vh * 1.5;
 
   // конец последнего экрана
   const lastScreenEnd = totalHeight - vh;
@@ -111,13 +112,13 @@ export function LandingShowcase() {
   const videoScale = useTransform(
     scrollYProgress,
     [progressAt(0), progressAt(firstScreenEnd)],
-    [0.5, 1],
+    [0.82, 1],
   );
 
   const videoBorderRadius = useTransform(
     scrollYProgress,
     [progressAt(0), progressAt(firstScreenEnd)],
-    ["100%", "0px"],
+    ["24px", "0px"],
   );
 
   // ---- overlay ----
@@ -135,6 +136,7 @@ export function LandingShowcase() {
 
   return (
     <div
+      id="showcase"
       ref={containerRef}
       className="relative w-full"
       style={{ height: totalHeight || "auto" }}
@@ -171,14 +173,14 @@ export function LandingShowcase() {
       {/* scroll content */}
       <div
         ref={contentRef}
-        className="relative z-10 flex flex-col items-center pb-32"
+        className="relative z-10 flex flex-col items-center"
       >
-        <div className="h-screen" />
+        <div className="h-[55svh]" />
 
         {/* STEP 1 */}
         <ContentStep>
           <div className="grid place-items-center w-full h-full max-w-360 px-4 md:px-8 mx-auto">
-            <div className="w-full grid grid-cols-12 gap-6">
+            <div className="grid w-full grid-cols-12 auto-rows-[auto_auto_17rem] gap-6 sm:auto-rows-[auto_auto_20rem]">
               <FeatureCard
                 title={rFeatureCards("collaborative_editing")}
                 description={rFeatureCards("collaborative_editing_desc")}
@@ -220,29 +222,29 @@ export function LandingShowcase() {
         </ContentStep>
 
         {/* STEP 2 */}
-        <ContentStep className="mt-100">
-          <div className="mx-auto grid items-center h-full max-w-5xl px-4 md:px-8">
-            <Card className="bg-background/80 backdrop-blur-xl border-white/10 shadow-2xl">
+        <ContentStep className="mt-24 md:mt-36">
+          <div className="mx-auto w-full max-w-5xl px-4 md:px-8">
+            <Card className="bg-card shadow-xl sm:gap-8 sm:py-8">
               <CardHeader>
-                <CardTitle className="text-4xl md:text-2xl">
+                <CardTitle className="text-2xl tracking-tight sm:text-3xl">
                   {tComparison("why_title")}
                 </CardTitle>
-                <CardDescription className="md:text-lg">
+                <CardDescription className="text-sm sm:text-base">
                   {tComparison("why_desc")}
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="overflow-x-auto">
-                <Table>
+              <CardContent className="min-w-0">
+                <Table className={styles.benefits}>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="text-lg w-1/3">
+                      <TableHead className="text-sm sm:text-base sm:w-1/5 max-sm:sr-only">
                         {tComparison("headers.analog")}
                       </TableHead>
-                      <TableHead className="text-lg w-1/3">
+                      <TableHead className="text-sm sm:text-base">
                         {tComparison("headers.drawback")}
                       </TableHead>
-                      <TableHead className="text-lg w-1/3">
+                      <TableHead className="text-sm sm:text-base">
                         {tComparison("headers.advantage")}
                       </TableHead>
                     </TableRow>
@@ -252,11 +254,11 @@ export function LandingShowcase() {
                     <TableRow>
                       <TableCell className="font-medium">Excalidraw</TableCell>
                       <TableCell>
-                        <X className="inline text-red-500" />{" "}
+                        <X className="inline size-5 text-red-500" />{" "}
                         {tComparison("excalidraw.drawback")}
                       </TableCell>
                       <TableCell>
-                        <Check className="inline text-green-500" />{" "}
+                        <Check className="inline size-5 text-green-500" />{" "}
                         {tComparison("excalidraw.advantage")}
                       </TableCell>
                     </TableRow>
@@ -264,11 +266,11 @@ export function LandingShowcase() {
                     <TableRow>
                       <TableCell className="font-medium">Draw.io</TableCell>
                       <TableCell>
-                        <X className="inline text-red-500" />{" "}
+                        <X className="inline size-5 text-red-500" />{" "}
                         {tComparison("drawio.drawback")}
                       </TableCell>
                       <TableCell>
-                        <Check className="inline text-green-500" />{" "}
+                        <Check className="inline size-5 text-green-500" />{" "}
                         {tComparison("drawio.advantage")}
                       </TableCell>
                     </TableRow>
@@ -276,11 +278,11 @@ export function LandingShowcase() {
                     <TableRow>
                       <TableCell className="font-medium">Figma</TableCell>
                       <TableCell>
-                        <X className="inline text-red-500" />{" "}
+                        <X className="inline size-5 text-red-500" />{" "}
                         {tComparison("figma.drawback")}
                       </TableCell>
                       <TableCell>
-                        <Check className="inline text-green-500" />{" "}
+                        <Check className="inline size-5 text-green-500" />{" "}
                         {tComparison("figma.advantage")}
                       </TableCell>
                     </TableRow>
@@ -292,57 +294,56 @@ export function LandingShowcase() {
         </ContentStep>
 
         {/* STEP 3 */}
-        <ContentStep className="mt-100">
-          <div className="mx-auto grid items-center h-full max-w-5xl px-4 md:px-8">
-            <Card className="bg-background/80 backdrop-blur-xl border-white/10 shadow-2xl">
+        <ContentStep className="mt-24 md:mt-36">
+          <div className="mx-auto w-full max-w-5xl px-4 md:px-8">
+            <Card className="bg-card shadow-xl sm:gap-8 sm:py-8">
               <CardHeader>
-                <CardTitle className="text-4xl md:text-2xl">
+                <CardTitle className="text-2xl tracking-tight sm:text-3xl">
                   {tComparison("doubt_title")}
                 </CardTitle>
-                <CardDescription className="md:text-lg">
+                <CardDescription className="text-sm sm:text-base">
                   {tComparison("doubt_desc")}
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="overflow-x-auto">
-                <Table>
+              <CardContent className="min-w-0">
+                <Table className={styles.matrix}>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="text-lg w-1/5">
+                      <TableHead className="text-sm sm:text-base">
                         {tComparison("col_feature")}
                       </TableHead>
-                      <TableHead className="text-lg text-center w-1/5">
+                      <TableHead className="text-sm text-center sm:text-base">
                         Power Paint
                       </TableHead>
-                      <TableHead className="text-lg text-center w-1/5">
+                      <TableHead className="text-sm text-center sm:text-base">
                         Excalidraw
                       </TableHead>
-                      <TableHead className="text-lg text-center w-1/5">
+                      <TableHead className="text-sm text-center sm:text-base">
                         Draw.io
                       </TableHead>
-                      <TableHead className="text-lg text-center w-1/5">
+                      <TableHead className="text-sm text-center sm:text-base">
                         Figma
                       </TableHead>
                     </TableRow>
                   </TableHeader>
 
                   <TableBody>
-                    {/* rows unchanged */}
                     <TableRow>
                       <TableCell className="font-medium">
                         {tComparison("features.quick_sketches")}
                       </TableCell>
                       <TableCell className="text-center">
-                        <Check className="inline text-green-500" />
+                        <Check className="inline size-5 text-green-500" />
                       </TableCell>
                       <TableCell className="text-center">
-                        <Check className="inline text-green-500" />
+                        <Check className="inline size-5 text-green-500" />
                       </TableCell>
                       <TableCell className="text-center">
-                        <Minus className="inline text-yellow-500" />
+                        <Minus className="inline size-5 text-yellow-500" />
                       </TableCell>
                       <TableCell className="text-center">
-                        <Minus className="inline text-yellow-500" />
+                        <Minus className="inline size-5 text-yellow-500" />
                       </TableCell>
                     </TableRow>
                   </TableBody>
@@ -352,7 +353,7 @@ export function LandingShowcase() {
           </div>
         </ContentStep>
 
-        <div className="h-screen" />
+        <div className="h-[55svh]" />
       </div>
     </div>
   );

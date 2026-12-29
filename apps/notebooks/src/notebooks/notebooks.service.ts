@@ -4,16 +4,21 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common'
-import { AccessRole } from '@power-paint/contracts'
+import {
+	AccessRole,
+	accessRecipients,
+	decodeSearchCursor,
+	encodeSearchCursor,
+} from '@power-paint/contracts'
 import type {
 	NotebooksQuery,
 	NotebooksSearchQuery,
 	NotebooksSearchResponse,
 	NotebookWithAccess,
+	SearchCursor,
 } from '@power-paint/contracts'
 import { NotebookAccessLevel } from '@power-paint/db'
 import type { Prisma } from '@power-paint/db'
-import { z } from 'zod'
 
 import { AccessService } from '../access/access.service'
 import { CollabClient } from '../clients/collab.client'
@@ -28,34 +33,13 @@ const searchOrderBy = {
 	name: [{ name: 'asc' }, { id: 'asc' }],
 } satisfies Record<NotebooksSearchQuery['sort'], Prisma.NotebookOrderByWithRelationInput[]>
 
-const cursorTextSchema = z.string().refine(value => !value.includes('\0'))
-const cursorIdSchema = cursorTextSchema.min(1)
-const searchCursorSchema = z.discriminatedUnion('sort', [
-	z.object({ sort: z.literal('updated'), value: z.iso.datetime({ precision: 3 }), id: cursorIdSchema }),
-	z.object({ sort: z.literal('name'), value: cursorTextSchema, id: cursorIdSchema }),
-])
-
-function decodeSearchCursor(cursor: string, sort: NotebooksSearchQuery['sort']) {
-	const bytes = Buffer.from(cursor, 'base64url')
-	if (bytes.toString('base64url') !== cursor) {
-		throw new BadRequestException('Invalid notebook search cursor')
-	}
-
-	let data: unknown
-	try {
-		data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
-	} catch {
-		throw new BadRequestException('Invalid notebook search cursor')
-	}
-
-	const result = searchCursorSchema.safeParse(data)
-	if (!result.success || result.data.sort !== sort) {
-		throw new BadRequestException('Invalid notebook search cursor')
-	}
-	return result.data
+function decodeNotebookSearchCursor(cursor: string, sort: NotebooksSearchQuery['sort']) {
+	const decoded = decodeSearchCursor(cursor, sort)
+	if (!decoded) throw new BadRequestException('Invalid notebook search cursor')
+	return decoded
 }
 
-function afterSearchCursor(cursor: z.infer<typeof searchCursorSchema>): Prisma.NotebookWhereInput {
+function afterSearchCursor(cursor: SearchCursor): Prisma.NotebookWhereInput {
 	if (cursor.sort === 'name') {
 		return {
 			OR: [
@@ -111,7 +95,7 @@ export class NotebooksService {
 
 	async search(query: NotebooksSearchQuery, userId?: string): Promise<NotebooksSearchResponse> {
 		const { access, cursor, limit, q, sort, workspaceId } = query
-		const boundary = cursor === undefined ? undefined : afterSearchCursor(decodeSearchCursor(cursor, sort))
+		const boundary = cursor === undefined ? undefined : afterSearchCursor(decodeNotebookSearchCursor(cursor, sort))
 		const conditions: Prisma.NotebookWhereInput[] = []
 		if (query.profileId) {
 			if (!userId) return { items: [], nextCursor: null }
@@ -164,13 +148,11 @@ export class NotebooksService {
 		const page = notebooks.slice(0, limit)
 		const last = notebooks.length > limit ? page.at(-1) : undefined
 		const nextCursor = last
-			? Buffer.from(
-					JSON.stringify({
-						sort,
-						value: sort === 'name' ? last.name : last.updatedAt.toISOString(),
-						id: last.id,
-					}),
-				).toString('base64url')
+			? encodeSearchCursor({
+					sort,
+					value: sort === 'name' ? last.name : last.updatedAt.toISOString(),
+					id: last.id,
+				})
 			: null
 
 		const items = await this.withAccess(page.map(({ _count, pages, ...notebook }) => notebook), userId)
@@ -211,7 +193,7 @@ export class NotebooksService {
 	}
 
 	async update(id: string, data: UpdateNotebookDto, userId: string) {
-		const accessRole = await this.requireRole(id, userId, AccessRole.ADMIN)
+		const { accessRole, notebook } = await this.requireRole(id, userId, AccessRole.ADMIN)
 		if (data.ownerId && AccessRole[accessRole] < AccessRole.OWNER)
 			throw new ForbiddenException()
 
@@ -220,15 +202,29 @@ export class NotebooksService {
 			...(data.ownerId ? [data.ownerId] : []),
 		])
 
+		const recipients = accessRecipients(notebook, data)
 		const updated = await this.notebooks.update(
 			id,
-			{ name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId },
+			{
+				name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId,
+				...(recipients.length && {
+					notices: { create: recipients.map(recipientId => ({ recipientId, kind: 'notebook_access' })) },
+				}),
+			},
 			data.members,
 		)
 		if (data.accessLevel || data.members || data.ownerId) await this.invalidate(id)
 		const [members] = await this.members.enrich([updated.members])
 
 		return { notebook: { ...updated, members }, accessRole }
+	}
+
+	notifications(actor: string) {
+		return this.notebooks.notifications(actor)
+	}
+
+	readNotice(actor: string, id: string) {
+		return this.notebooks.readNotice(actor, id)
 	}
 
 	trashed(actor: string) {
@@ -325,6 +321,6 @@ export class NotebooksService {
 
 		const accessRole = await this.access.toNotebook(notebook, userId)
 		if (AccessRole[accessRole] < minimum) throw new ForbiddenException()
-		return accessRole
+		return { accessRole, notebook }
 	}
 }

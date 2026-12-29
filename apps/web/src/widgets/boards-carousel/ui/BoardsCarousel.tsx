@@ -1,9 +1,10 @@
 "use client";
-
+import { LayoutDashboard } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { CAROUSEL_ITEMS_LIMIT } from "@/shared/constants";
 import {
+  ContentState,
   Carousel,
   CarouselContent,
   CarouselItem,
@@ -34,7 +35,6 @@ export function BoardsCarousel({ workspace }: BoardsCarouselProps) {
     data: boards,
     isLoading,
     isError,
-    error,
   } = useGetBoardsQuery({
     workspaceId: workspace.id,
     limit: CAROUSEL_ITEMS_LIMIT,
@@ -55,7 +55,7 @@ export function BoardsCarousel({ workspace }: BoardsCarouselProps) {
 
   if (isLoading) return <LoadingBoardsCarousel />;
 
-  if (isError) return <ErrorBoardsCarousel error={error} />;
+  if (isError) return <ErrorBoardsCarousel />;
 
   return (
     <>
@@ -79,7 +79,11 @@ export function BoardsCarousel({ workspace }: BoardsCarouselProps) {
             ))}
           </CarouselContent>
         ) : (
-          <div className="text-muted-foreground">{t("board.empty")}</div> // TODO add empty state design
+          <ContentState
+            layout="row"
+            icon={<LayoutDashboard />}
+            title={t("board.empty")}
+          />
         )}
 
         <CarouselPrevious

@@ -181,7 +181,11 @@ export function KonvaBoard({
           onContextMenu={handleContextMenu}
         >
           <Layer ref={contentLayerRef}>
-            <LayerContent canEdit={canEdit} />
+            <LayerContent
+              canEdit={canEdit}
+              width={windowWidth - 2}
+              height={windowHeight - 2 - 72}
+            />
           </Layer>
 
           <Layer>

@@ -6,6 +6,18 @@ import { WORKSPACES_QUERY_KEY } from "@/shared/constants";
 
 import { WorkspacesApi } from "./api";
 
+export const useWorkspaceActivity = (workspaceId: string, actorId: string) =>
+  useInfiniteQuery({
+    queryKey: [WORKSPACES_QUERY_KEY, "activity", workspaceId, actorId],
+    queryFn: ({ pageParam, signal }) =>
+      WorkspacesApi.getActivity({ workspaceId, cursor: pageParam, signal }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled: Boolean(workspaceId && actorId),
+    gcTime: 0,
+    retry: false,
+  });
+
 export const useGetWorkspacesQuery = ({
   type,
   limit,

@@ -42,24 +42,24 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
 
   return (
     <form
-      className="flex flex-col gap-6 md:flex-row md:gap-10"
+      className="flex flex-col gap-5 md:flex-row md:gap-8"
       onSubmit={handleSubmit}
       noValidate
     >
-      <Field className="w-auto">
+      <Field className="w-auto gap-2">
         <FieldTitle>{tFields("image.label")}</FieldTitle>
         <div>
           <PictureDropzone value={picture} onChange={setPicture} />
         </div>
       </Field>
 
-      <FieldGroup className="grow">
+      <FieldGroup className="min-w-0 grow gap-5 [&>[data-slot=field]]:gap-2">
         <Field>
           <Label htmlFor="profile-name">{tSettings("profile.name")}</Label>
           <Input
             id="profile-name"
             autoComplete="name"
-            className="h-12"
+            className="h-10"
             aria-invalid={!!errors.name}
             {...register("name")}
           />
@@ -75,7 +75,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
             type="tel"
             autoComplete="tel"
             placeholder={tFields("phone.placeholder")}
-            className="h-12"
+            className="h-10"
             aria-invalid={!!errors.phone}
             {...register("phone")}
           />
@@ -106,7 +106,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
 
         <Button
           type="submit"
-          className="self-end"
+          className="w-full sm:w-auto sm:self-end"
           data-icon="inline-start"
           disabled={!isDirty || isSaving}
         >

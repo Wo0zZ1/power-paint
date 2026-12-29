@@ -2,25 +2,33 @@
 
 import { ChevronDown } from "lucide-react";
 import * as motion from "motion/react-client";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/shared/ui/button";
 
 export function ScrollDownButton() {
+  const t = useTranslations("Landing.feature_cards");
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 1.5 }}
+      transition={{ delay: 0.8 }}
     >
       <Button
         variant="ghost"
         size="icon"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce"
+        aria-label={t("collaborative_editing")}
+        className="mt-6 size-11 rounded-full"
         onClick={() =>
-          window.scrollTo({ top: window.innerHeight, behavior: "smooth" })
+          document.getElementById("showcase")?.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "instant"
+              : "smooth",
+          })
         }
       >
-        <ChevronDown className="size-8" />
+        <ChevronDown className="size-7 motion-safe:animate-bounce" />
       </Button>
     </motion.div>
   );

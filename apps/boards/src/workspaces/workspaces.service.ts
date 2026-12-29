@@ -1,11 +1,14 @@
 import {
+	BadRequestException,
 	ConflictException,
 	ForbiddenException,
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common'
-import { AccessRole } from '@power-paint/contracts'
+import { AccessRole, decodeSearchCursor, encodeSearchCursor } from '@power-paint/contracts'
 import type {
+	WorkspaceActivityPage,
+	WorkspaceActivityQuery,
 	WorkspacesPage,
 	WorkspacesQuery,
 	WorkspaceWithAccess,
@@ -82,6 +85,37 @@ export class WorkspacesService {
 		return { items: withAccess, nextCursor }
 	}
 
+	async activity(
+		id: string,
+		{ limit, cursor }: WorkspaceActivityQuery,
+		userId: string,
+	): Promise<WorkspaceActivityPage> {
+		const after = cursor && decodeSearchCursor(cursor, 'updated')
+		if (cursor && !after) throw new BadRequestException('Invalid activity cursor')
+		const workspace = await this.workspaces.findActivity(
+			id, userId, limit,
+			after ? { createdAt: new Date(after.value), id: after.id } : undefined,
+		)
+		if (!workspace) throw new ForbiddenException()
+
+		const rows = workspace.activity.slice(0, limit)
+		const profiles = await this.users.getMany([...new Set(rows.map(row => row.actorId))])
+		const items = rows.map(({ id, kind, createdAt, actorId }) => {
+			const profile = profiles.get(actorId)
+			return {
+				id,
+				kind,
+				createdAt: createdAt.toISOString(),
+				actor: profile ? { id: profile.id, name: profile.name, image: profile.image } : null,
+			}
+		})
+		const last = items.at(-1)
+		const nextCursor = last && workspace.activity.length > limit
+			? encodeSearchCursor({ sort: 'updated', value: last.createdAt, id: last.id })
+			: null
+		return { items, nextCursor }
+	}
+
 	async getMeta(id: string) {
 		const workspace = await this.workspaces.findMeta(id)
 		if (!workspace) throw new NotFoundException('Workspace not found')
@@ -124,7 +158,7 @@ export class WorkspacesService {
 		data: UpdateWorkspaceDto,
 		userId: string,
 	): Promise<WorkspaceWithAccess> {
-		const accessRole = await this.requireRole(id, userId, AccessRole.ADMIN)
+		const { workspace, accessRole } = await this.requireRole(id, userId, AccessRole.ADMIN)
 
 		// Передать область может только владелец: иначе администратор назначил бы
 		// владельцем себя и получил право удаления.
@@ -136,11 +170,12 @@ export class WorkspacesService {
 			...(data.ownerId ? [data.ownerId] : []),
 		])
 
-		const updated = await this.workspaces.update(
-			id,
-			{ name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId },
-			data.members,
-		)
+		const updated = await this.workspaces.update(workspace, data, userId)
+			.catch((error: unknown) => {
+				if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025')
+					throw new ConflictException('Workspace changed during update')
+				throw error
+			})
 
 		// Доски наследуют права области, поэтому её участники, уровень доступа и
 		// владелец - это права каждой её доски, и подключённые к холстам должны узнать.
@@ -155,7 +190,7 @@ export class WorkspacesService {
 	}
 
 	async remove(id: string, userId: string): Promise<WorkspaceWithAccess> {
-		const accessRole = await this.requireRole(id, userId, AccessRole.OWNER)
+		const { accessRole } = await this.requireRole(id, userId, AccessRole.OWNER)
 
 		const removed = await this.workspaces.remove(id).catch((error: unknown) => {
 			if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025')
@@ -177,7 +212,7 @@ export class WorkspacesService {
 	// Личная область создаётся вместе с пользователем и удалению или переименованию
 	// не подлежит - иначе он останется без места для досок.
 	private async requireRole(id: string, userId: string, minimum: number) {
-		const workspace = await this.workspaces.findPlainById(id)
+		const workspace = await this.workspaces.findPlainById(id, true)
 		if (!workspace) throw new NotFoundException('Workspace not found')
 
 		if (workspace.type === WorkspaceType.personal) throw new ForbiddenException()
@@ -186,7 +221,7 @@ export class WorkspacesService {
 
 		if (AccessRole[accessRole] < minimum) throw new ForbiddenException()
 
-		return accessRole
+		return { workspace, accessRole }
 	}
 
 	// Событие о новом пользователе auth шлёт без гарантии доставки и может его

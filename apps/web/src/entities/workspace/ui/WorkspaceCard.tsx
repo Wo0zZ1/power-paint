@@ -1,10 +1,16 @@
+"use client";
+
+import { useState } from "react";
+
 import { cn } from "@/utils";
 
 import type { AccessRole } from "@/shared/constants";
+import { useSession } from "@/shared/session";
 import { Card } from "@/shared/ui";
 
 import type { Workspace, WorkspaceWithAccess } from "../model/types";
 
+import { canViewActivity, WorkspaceActivity } from "./WorkspaceActivity";
 import { WorkspaceCardBadge } from "./WorkspaceCardBadge";
 import { WorkspaceCardFooter } from "./WorkspaceCardFooter";
 import { WorkspaceCardHeader } from "./WorkspaceCardHeader";
@@ -30,6 +36,9 @@ export function WorkspaceCard({
   onDeleteWorkspace,
   className,
 }: WorkspaceCardProps) {
+  const { user } = useSession();
+  const [activityOpen, setActivityOpen] = useState(false);
+  const activity = user && canViewActivity(workspace, user.id);
   return (
     <article className="p-0.5 h-full">
       <Card
@@ -41,6 +50,7 @@ export function WorkspaceCard({
         <WorkspaceCardBadge accessRole={accessRole} />
 
         <WorkspaceCardSettingsMenu
+          onActivity={activity ? () => setActivityOpen(true) : undefined}
           accessRole={accessRole}
           onEditWorkspaceName={(accessRole) =>
             onEditWorkspaceName?.({ workspace, accessRole })
@@ -62,6 +72,13 @@ export function WorkspaceCard({
           workspaceId={workspace.id}
         />
       </Card>
+      {activityOpen && activity && (
+        <WorkspaceActivity
+          workspace={workspace}
+          actorId={user.id}
+          onClose={() => setActivityOpen(false)}
+        />
+      )}
     </article>
   );
 }

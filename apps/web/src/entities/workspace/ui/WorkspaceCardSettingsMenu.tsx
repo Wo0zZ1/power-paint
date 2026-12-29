@@ -1,11 +1,12 @@
 "use client";
 
-import { Settings } from "lucide-react";
+import { History, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AccessRole } from "@/shared/constants";
 import {
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   Separator,
   DropdownMenu,
@@ -16,6 +17,7 @@ import {
 import { WorkspaceCardMenuActions } from "./WorkspaceCardMenuActions";
 
 interface WorkspaceCardSettingsMenuProps {
+  onActivity?: () => void;
   accessRole: AccessRole;
   onEditWorkspaceName?: (role: AccessRole) => void;
   onEditWorkspaceAccess?: (role: AccessRole) => void;
@@ -23,6 +25,7 @@ interface WorkspaceCardSettingsMenuProps {
 }
 
 export function WorkspaceCardSettingsMenu({
+  onActivity,
   accessRole,
   onEditWorkspaceName,
   onEditWorkspaceAccess,
@@ -49,6 +52,12 @@ export function WorkspaceCardSettingsMenu({
 
         <Separator className="my-1" />
 
+        {onActivity && (
+          <DropdownMenuItem onSelect={onActivity}>
+            <History />
+            {t("activity.title")}
+          </DropdownMenuItem>
+        )}
         <WorkspaceCardMenuActions
           accessRole={accessRole}
           onEditWorkspaceName={() => onEditWorkspaceName?.(accessRole)}

@@ -30,7 +30,8 @@ export class UserCreatedListener implements OnModuleInit, OnModuleDestroy {
 
 	// Доставка повторяется, пока обработчик не подтвердит событие, поэтому
 	// создание идемпотентно - см. WorkspaceRepository.createPersonal.
-	async createPersonalWorkspace({ userId, name }: UserCreatedEvent) {
+	async createPersonalWorkspace({ userId, name, registration }: UserCreatedEvent) {
 		await this.workspaces.createPersonal({ ownerId: userId, name })
+		if (registration) await this.workspaces.welcome(userId)
 	}
 }
