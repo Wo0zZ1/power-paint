@@ -27,8 +27,8 @@ export class UsersClient {
 	}
 
 	// Имя и язык нужны для писем, но принадлежат users - auth их только читает.
-	async getProfile(userId: string): Promise<InternalProfile | null> {
-		const response = await fetch(this.url(`/internal/profiles/${userId}`))
+	async getProfile(userId: string, signal?: AbortSignal): Promise<InternalProfile | null> {
+		const response = await fetch(this.url(`/internal/profiles/${userId}`), { signal })
 
 		if (!response.ok) return null
 

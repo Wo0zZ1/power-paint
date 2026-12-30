@@ -47,6 +47,7 @@ mountRateLimits(app)
 
 app.use(proxyTo(CONFIG.AUTH_SERVICE_URL, '/api/auth/**'))
 app.use(proxyTo(CONFIG.USERS_SERVICE_URL, '/api/users/**'))
+app.use(proxyTo(CONFIG.NOTIFICATIONS_SERVICE_URL, '/api/notifications/**'))
 app.use(proxyTo(CONFIG.BOARDS_SERVICE_URL, ['/api/boards/**', '/api/workspaces/**']))
 app.use(proxyTo(CONFIG.NOTEBOOKS_SERVICE_URL, ['/api/notebooks/**', '/api/notebook-pages/**']))
 

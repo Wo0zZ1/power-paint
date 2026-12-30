@@ -24,6 +24,7 @@ COPY apps/collab/package.json apps/collab/
 COPY apps/gateway/package.json apps/gateway/
 COPY apps/migrator/package.json apps/migrator/
 COPY apps/notebooks/package.json apps/notebooks/
+COPY apps/notifications/package.json apps/notifications/
 COPY apps/users/package.json apps/users/
 COPY apps/web/package.json apps/web/
 COPY apps/e2e/package.json apps/e2e/

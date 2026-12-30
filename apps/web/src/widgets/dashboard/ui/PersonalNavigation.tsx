@@ -24,14 +24,27 @@ import { PersonalList } from "./PersonalList";
 export function PersonalNavigation({
   actor,
   compact,
+  initialPanel,
   ...context
-}: LibraryContext & { actor: string; compact?: boolean }) {
+}: LibraryContext & {
+  actor: string;
+  compact?: boolean;
+  initialPanel?: "trash" | "invitations";
+}) {
   const [creation, setCreation] = useState<{
     workspace: Workspace;
     kind: "board" | "book";
   }>();
   const t = useTranslations("library");
-  const [panel, setPanel] = useState<LibraryPanel>();
+  const [panel, setPanel] = useState<LibraryPanel | undefined>(initialPanel);
+
+  useEffect(() => {
+    if (!initialPanel) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("panel") !== initialPanel) return;
+    url.searchParams.delete("panel");
+    window.history.replaceState(window.history.state, "", url);
+  }, [initialPanel]);
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
