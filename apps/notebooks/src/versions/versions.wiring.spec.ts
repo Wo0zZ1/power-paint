@@ -1,7 +1,9 @@
 jest.mock('@power-paint/db/client', () => ({
+	...jest.requireActual<typeof import('@power-paint/db/client')>('@power-paint/db/client'),
 	createPrismaClient: () => ({
 		$connect: jest.fn(),
 		$disconnect: jest.fn(),
+		$executeRaw: jest.fn().mockResolvedValue(0),
 		$queryRaw: jest.fn().mockResolvedValue([]),
 		pageVersion: { deleteMany: jest.fn() },
 	}),
