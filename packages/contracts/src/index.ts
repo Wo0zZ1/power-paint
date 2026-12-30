@@ -151,7 +151,23 @@ export {
   notebookVersionDiffText,
 } from "./notebookVersionDiff";
 export { parseResourceLink } from "./resourceLink";
-export { accessRecipients, TRASH_RETENTION_MS } from "./accountNotice";
+export {
+  accessRecipients,
+  accessChanges,
+  TRASH_RETENTION_MS,
+} from "./accountNotice";
 export type { AccountNotice } from "./accountNotice";
 export { decodeSearchCursor, encodeSearchCursor } from "./searchCursor";
 export type { SearchCursor, SearchSort } from "./searchCursor";
+export {
+  defaultNotificationPreferences,
+  notificationCategory,
+  notificationChannels,
+  notificationKinds,
+  notificationPreferencesSchema,
+} from "./notifications";
+export type {
+  NotificationChannel,
+  NotificationKind,
+  NotificationPreferences,
+} from "./notifications";

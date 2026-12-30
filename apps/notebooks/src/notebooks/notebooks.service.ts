@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common'
 import {
 	AccessRole,
-	accessRecipients,
+	accessChanges,
 	decodeSearchCursor,
 	encodeSearchCursor,
 } from '@power-paint/contracts'
@@ -202,13 +202,13 @@ export class NotebooksService {
 			...(data.ownerId ? [data.ownerId] : []),
 		])
 
-		const recipients = accessRecipients(notebook, data)
+		const recipients = accessChanges(notebook, data)
 		const updated = await this.notebooks.update(
 			id,
 			{
 				name: data.name, accessLevel: data.accessLevel, ownerId: data.ownerId,
 				...(recipients.length && {
-					notices: { create: recipients.map(recipientId => ({ recipientId, kind: 'notebook_access' })) },
+					notices: { create: recipients.map(change => ({ ...change, kind: 'notebook_access' })) },
 				}),
 			},
 			data.members,

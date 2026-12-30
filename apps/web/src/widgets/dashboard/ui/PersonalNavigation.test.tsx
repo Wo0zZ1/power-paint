@@ -14,6 +14,23 @@ jest.mock("@/shared/lib/theme", () => ({
   useTheme: () => ({ setThemePreference: jest.fn() }),
 }));
 const originalObserver = globalThis.ResizeObserver;
+jest.mock("@/features/material-actions/MaterialList", () => ({
+  MaterialList: ({ panel }: { panel: string }) => <p>{panel}</p>,
+}));
+
+test.each(["trash", "invitations"] as const)(
+  "переход из письма сразу открывает раздел %s у владельца сессии",
+  async (initialPanel) => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PersonalNavigation actor="user" initialPanel={initialPanel} />
+      </QueryClientProvider>,
+    );
+    expect(
+      await screen.findByRole("dialog", { name: initialPanel }),
+    ).toBeVisible();
+  },
+);
 const scroll = Element.prototype.scrollIntoView;
 beforeEach(() => {
   globalThis.ResizeObserver = class {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { AccessLevel, WorkspaceType } from '@power-paint/db'
-import { accessRecipients, type UpdateWorkspaceData } from '@power-paint/contracts'
+import { accessChanges, type UpdateWorkspaceData } from '@power-paint/contracts'
 import type { MemberRole, Prisma, Workspace, WorkspaceActivityKind } from '@power-paint/db'
 
 import { PrismaService } from '../prisma.service'
@@ -170,7 +170,7 @@ export class WorkspaceRepository {
 	update(before: WorkspaceSnapshot, changes: UpdateWorkspaceData, actorId: string) {
 		const { members, name, accessLevel, ownerId } = changes
 		const kinds = activityChanges(before, changes)
-		const recipients = accessRecipients(before, changes)
+		const recipients = accessChanges(before, changes)
 		return this.prisma.client.workspace.update({
 			where: { id: before.id, updatedAt: before.updatedAt },
 			data: {
@@ -181,7 +181,7 @@ export class WorkspaceRepository {
 				ownerId,
 				...(members && { members: { deleteMany: {}, create: members } }),
 				...(recipients.length && {
-					notices: { create: recipients.map(recipientId => ({ recipientId, kind: 'workspace_access' })) },
+					notices: { create: recipients.map(change => ({ ...change, kind: 'workspace_access' })) },
 				}),
 				activity: {
 					create: kinds.map(kind => ({ actorId, kind })),

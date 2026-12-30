@@ -8,6 +8,7 @@ const envSchema = z.object({
 	USERS_SERVICE_URL: z.string().min(1),
 	BOARDS_SERVICE_URL: z.string().min(1),
 	NOTEBOOKS_SERVICE_URL: z.string().min(1).default('http://localhost:3006'),
+	NOTIFICATIONS_SERVICE_URL: z.string().min(1).default('http://localhost:3007'),
 	COLLAB_SERVICE_URL: z.string().min(1),
 	COLLAB_REPLICA_URLS: z.string().default('').transform(value =>
 		value.split(',').map(item => item.trim()).filter(Boolean),

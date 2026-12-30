@@ -13,9 +13,11 @@ import { PersonalNavigation } from "./PersonalNavigation";
 import { ResourceSection } from "./ResourceSection";
 export function Dashboard({
   initial,
+  initialPanel,
   view,
 }: {
   initial: ResourceFilters;
+  initialPanel?: "invitations" | "trash";
   view: View;
 }) {
   const { user } = useSession();
@@ -27,7 +29,9 @@ export function Dashboard({
         <h1 className="text-3xl font-semibold tracking-tight">{t(view)}</h1>
         <DashboardCreate workspaceId={search.filters.workspaceId} />
       </div>
-      {user && view === "home" && <PersonalNavigation actor={user.id} />}
+      {user && view === "home" && (
+        <PersonalNavigation actor={user.id} initialPanel={initialPanel} />
+      )}
       <DashboardFilters
         filters={search.filters}
         input={search.input}

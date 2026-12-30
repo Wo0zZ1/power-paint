@@ -76,6 +76,29 @@ services:
       redis:
         condition: service_healthy
 
+  notifications:
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/service.dockerfile
+      args:
+        SERVICE: notifications
+    environment:
+      DATABASE_URL: $DATABASE_URL
+      AUTH_SERVICE_URL: $AUTH_SERVICE_URL
+      PUBLIC_BASE_URL: $PUBLIC_BASE_URL
+      EMAIL_HOST: $EMAIL_HOST
+      EMAIL_PORT: $EMAIL_PORT
+      EMAIL_LOGIN: $EMAIL_LOGIN
+      EMAIL_PASSWORD: $EMAIL_PASSWORD
+      PORT: 3007
+    networks: [power-paint-network]
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      auth:
+        condition: service_started
+
   users:
     restart: unless-stopped
     build:
@@ -185,6 +208,7 @@ services:
       NOTEBOOKS_SERVICE_URL: ${NOTEBOOKS_SERVICE_URL:-http://notebooks:3006}
       COLLAB_SERVICE_URL: $COLLAB_SERVICE_URL
       COLLAB_REPLICA_URLS: ${COLLAB_REPLICA_URLS:-}
+      NOTIFICATIONS_SERVICE_URL: ${NOTIFICATIONS_SERVICE_URL:-http://notifications:3007}
       WEB_SERVICE_URL: $WEB_SERVICE_URL
       TRUSTED_PROXIES: $TRUSTED_PROXIES
       PORT: 3001

@@ -6,7 +6,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["auth", "users", "boards", "collab", "notebooks"]
+  schemas  = ["auth", "users", "boards", "collab", "notebooks", "notifications"]
 }
 
 // Границы схем совпадают с границами сервисов. Внешних ключей через границу нет:
@@ -225,6 +225,7 @@ model BoardTrash {
 }
 
 model BoardNotice {
+  revoked     Boolean   @default(false)
   id          String    @id @default(uuid())
   recipientId String    @map("recipient_id")
   kind        String
@@ -319,6 +320,7 @@ model NotebookTrash {
 }
 
 model NotebookNotice {
+  revoked     Boolean   @default(false)
   id          String    @id @default(uuid())
   recipientId String    @map("recipient_id")
   kind        String
@@ -420,6 +422,35 @@ model PageChangeEvent {
   @@index([pageId, sequence])
   @@map("page_change_event")
   @@schema("collab")
+}
+
+model NotificationDelivery {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source        String
+  sourceId      String    @map("source_id")
+  recipientId   String    @map("recipient_id")
+  kind          String
+  visibleAt     DateTime  @map("visible_at") @db.Timestamptz(3)
+  expiresAt     DateTime? @map("expires_at") @db.Timestamptz(3)
+  readAt        DateTime? @map("read_at") @db.Timestamptz(3)
+  nextAttemptAt DateTime? @map("next_attempt_at") @db.Timestamptz(3)
+  lease         String?   @db.Uuid
+  attempts      Int       @default(0)
+  status        String    @default("queued")
+
+  @@unique([source, sourceId, kind])
+  @@index([nextAttemptAt, id])
+  @@index([recipientId, visibleAt, id])
+  @@map("delivery")
+  @@schema("notifications")
+}
+
+model NotificationPreference {
+  userId String @id @map("user_id")
+  settings Json
+
+  @@map("preference")
+  @@schema("notifications")
 }
 
 model NotificationSettings {

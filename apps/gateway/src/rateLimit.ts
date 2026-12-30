@@ -76,5 +76,5 @@ export const mountRateLimits = (app: Express) => {
 		['/api/auth/login', '/api/auth/signup', '/api/auth/reset-password'],
 		credentialsRateLimit,
 	)
-	app.use(['/api/auth', '/api/users', '/api/boards', '/api/workspaces'], generalRateLimit)
+	app.use(['/api/auth', '/api/users', '/api/boards', '/api/workspaces', '/api/notifications'], generalRateLimit)
 }

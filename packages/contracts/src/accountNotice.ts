@@ -6,7 +6,7 @@ type Access = {
   members: { userId: string; role: string }[];
 };
 
-export function accessRecipients(before: Access, next: Partial<Access>) {
+export function accessChanges(before: Access, next: Partial<Access>) {
   const recipients = new Set<string>();
   if (next.accessLevel && next.accessLevel !== before.accessLevel) {
     recipients.add(before.ownerId);
@@ -26,7 +26,18 @@ export function accessRecipients(before: Access, next: Partial<Access>) {
     }
     for (const id of roles.keys()) recipients.add(id);
   }
-  return [...recipients];
+  const retained = new Set(
+    (next.members ?? before.members).map((m) => m.userId),
+  );
+  retained.add(next.ownerId ?? before.ownerId);
+  return [...recipients].map((recipientId) => ({
+    recipientId,
+    revoked: !retained.has(recipientId),
+  }));
+}
+
+export function accessRecipients(before: Access, next: Partial<Access>) {
+  return accessChanges(before, next).map((change) => change.recipientId);
 }
 
 export type AccountNotice = {

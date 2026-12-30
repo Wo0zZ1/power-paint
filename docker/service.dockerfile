@@ -21,6 +21,7 @@ COPY packages/events/package.json packages/events/
 COPY apps/auth/package.json apps/auth/
 COPY apps/boards/package.json apps/boards/
 COPY apps/notebooks/package.json apps/notebooks/
+COPY apps/notifications/package.json apps/notifications/
 COPY apps/collab/package.json apps/collab/
 COPY apps/gateway/package.json apps/gateway/
 COPY apps/migrator/package.json apps/migrator/
