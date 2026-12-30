@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Header, HttpCode, Post } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Get, Header, HttpCode, Post, Query } from '@nestjs/common'
+import { decodeSearchCursor, encodeSearchCursor } from '@power-paint/contracts'
 import { createZodDto } from 'nestjs-zod'
 import { z } from 'zod'
 
@@ -12,6 +13,7 @@ export class LibraryEntryDto extends createZodDto(z.strictObject({
 })) {}
 
 const select = { kind: true, resourceId: true, pinned: true, openedAt: true } as const
+const HISTORY_PAGE_SIZE = 50
 
 @Controller('api/users/me/library')
 export class LibraryController {
@@ -29,13 +31,47 @@ export class LibraryController {
 
 	@Get('history')
 	@Header('Cache-Control', 'private, no-store')
-	history(@CurrentUserId() userId: string) {
-		return this.db.client.libraryEntry.findMany({
-			where: { userId, openedAt: { not: null } },
+	async history(@CurrentUserId() userId: string, @Query('cursor') cursor?: string) {
+		let after: { openedAt: Date; kind: 'board' | 'notebook'; resourceId: string } | undefined
+		if (cursor !== undefined) {
+			const decoded = decodeSearchCursor(cursor, 'updated')
+			if (!decoded) throw new BadRequestException('Invalid history cursor')
+			const separator = decoded.id.indexOf(':')
+			const kind = decoded.id.slice(0, separator)
+			const resourceId = decoded.id.slice(separator + 1)
+			if ((kind !== 'board' && kind !== 'notebook') || !z.uuid().safeParse(resourceId).success)
+				throw new BadRequestException('Invalid history cursor')
+			after = { openedAt: new Date(decoded.value), kind, resourceId }
+		}
+		const rows = await this.db.client.libraryEntry.findMany({
+			where: {
+				userId,
+				openedAt: { not: null },
+				...(after && {
+					OR: [
+						{ openedAt: { lt: after.openedAt } },
+						{ openedAt: after.openedAt, OR: [
+							{ kind: { gt: after.kind } },
+							{ kind: after.kind, resourceId: { gt: after.resourceId } },
+						] },
+					],
+				}),
+			},
 			orderBy: [{ openedAt: 'desc' }, { kind: 'asc' }, { resourceId: 'asc' }],
-			take: 50,
+			take: HISTORY_PAGE_SIZE + 1,
 			select,
 		})
+		const items = rows.slice(0, HISTORY_PAGE_SIZE)
+		const last = items.at(-1)
+		return {
+			items,
+			nextCursor: rows.length > HISTORY_PAGE_SIZE && last?.openedAt
+				? encodeSearchCursor({
+					sort: 'updated', value: last.openedAt.toISOString(),
+					id: `${last.kind}:${last.resourceId}`,
+				})
+				: null,
+		}
 	}
 
 	@Post()
