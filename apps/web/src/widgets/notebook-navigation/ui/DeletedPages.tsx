@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { CircleAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,7 +12,7 @@ import {
 } from "@/shared/ui";
 
 import {
-  NotebookPagesApi,
+  useDeletedPagesQuery,
   useRestoreNotebookPageMutation,
 } from "@/entities/notebook-page";
 
@@ -27,13 +26,7 @@ export function DeletedPages({
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const restore = useRestoreNotebookPageMutation();
-  const list = useQuery({
-    queryKey: ["deleted-pages", notebookId, actorId],
-    queryFn: () => NotebookPagesApi.deleted(notebookId),
-    enabled: open,
-    gcTime: 0,
-    retry: false,
-  });
+  const list = useDeletedPagesQuery(notebookId, actorId, open);
   return (
     <>
       <Button

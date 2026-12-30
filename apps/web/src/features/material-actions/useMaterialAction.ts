@@ -3,9 +3,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
+import { dashboardKeys } from "@/shared/api/queryKeys";
+
+import { libraryKeys } from "@/entities/resource/model/queryKeys";
 
 import { action, type Operation } from "./api";
+import { materialsKeys } from "./model/queries";
 
 export function useMaterialAction() {
   const client = useQueryClient(),
@@ -16,8 +19,8 @@ export function useMaterialAction() {
     onSuccess: async (_, input) => {
       toast.success(t("done." + input.type));
       await Promise.all(
-        [[DASHBOARD_QUERY_KEY], ["materials"], ["library"]].map((queryKey) =>
-          client.invalidateQueries({ queryKey }),
+        [dashboardKeys.all, materialsKeys.all, libraryKeys.all].map(
+          (queryKey) => client.invalidateQueries({ queryKey }),
         ),
       );
       router.refresh();

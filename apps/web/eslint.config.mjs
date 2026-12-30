@@ -22,6 +22,25 @@ const eslintConfig = defineConfig([
   ]),
 
   {
+    files: ["src/**/*.{ts,tsx}", "app/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "Property[key.name='queryKey'][value.type='ArrayExpression']",
+          message:
+            "Use the domain query key factory for queries and cache filters.",
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(getQueryData|setQueryData|getQueryState)$/][arguments.0.type='ArrayExpression']",
+          message: "Use the domain query key factory for cache access.",
+        },
+      ],
+    },
+  },
+  {
     rules: {
       "@typescript-eslint/no-empty-object-type": "off",
       "@typescript-eslint/consistent-type-imports": "error",

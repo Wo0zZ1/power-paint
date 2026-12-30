@@ -3,7 +3,7 @@ import { infiniteQueryOptions } from "@tanstack/react-query";
 
 import { fetchInitWithCookies, GET_BASE_API_URL } from "@/shared/api";
 import type { ResourceFilters } from "@/shared/api/dashboard/resourceQuery";
-import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
+import { dashboardKeys, type DashboardSection } from "@/shared/api/queryKeys";
 
 import {
   fetchResourcePage,
@@ -11,7 +11,7 @@ import {
 } from "@/entities/resource/model/resourcePage";
 import type { RecentResource } from "@/entities/resource/model/types";
 
-export type Section = "recent" | "boards" | "notebooks" | "workspaces";
+export type Section = DashboardSection;
 export type View = Section | "home";
 export type SectionItem =
   RecentResource | { kind: "workspace"; value: WorkspaceWithAccess };
@@ -44,7 +44,7 @@ export function sectionOptions(
   if (section === "workspaces") params.delete("type");
 
   return infiniteQueryOptions({
-    queryKey: [DASHBOARD_QUERY_KEY, section, params.toString()],
+    queryKey: dashboardKeys.section(section, params.toString()),
     staleTime: 30000,
     initialPageParam: undefined as string | undefined,
     queryFn: async ({

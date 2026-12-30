@@ -10,6 +10,7 @@ export {
 } from "./model/mutations";
 export {
   useAttachmentUrlQuery,
+  useDeletedPagesQuery,
   usePageVersionPreviewQuery,
   usePageVersionsQuery,
   useNotebookPageQuery,

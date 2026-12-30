@@ -2,13 +2,13 @@ import { MAX_WORKSPACES_PAGE_SIZE } from "@power-paint/contracts";
 import type { WorkspaceType } from "@power-paint/db";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { WORKSPACES_QUERY_KEY } from "@/shared/constants";
+import { workspacesKeys } from "@/shared/api/queryKeys";
 
 import { WorkspacesApi } from "./api";
 
 export const useWorkspaceActivity = (workspaceId: string, actorId: string) =>
   useInfiniteQuery({
-    queryKey: [WORKSPACES_QUERY_KEY, "activity", workspaceId, actorId],
+    queryKey: workspacesKeys.activity(workspaceId, actorId),
     queryFn: ({ pageParam, signal }) =>
       WorkspacesApi.getActivity({ workspaceId, cursor: pageParam, signal }),
     initialPageParam: undefined as string | undefined,
@@ -28,7 +28,7 @@ export const useGetWorkspacesQuery = ({
   manageable?: boolean;
 } = {}) => {
   return useQuery({
-    queryKey: [WORKSPACES_QUERY_KEY, "list", { type, limit, manageable }],
+    queryKey: workspacesKeys.list({ type, limit, manageable }),
     queryFn: () => WorkspacesApi.getAll({ type, limit, manageable }),
   });
 };
@@ -44,7 +44,7 @@ export const useGetWorkspacesInfiniteQuery = ({
   type?: WorkspaceType;
 } = {}) => {
   return useInfiniteQuery({
-    queryKey: [WORKSPACES_QUERY_KEY, "infinite", { type }],
+    queryKey: workspacesKeys.infinite(type),
     queryFn: ({ pageParam }) =>
       WorkspacesApi.getAll({ type, cursor: pageParam }),
     initialPageParam: undefined as string | undefined,

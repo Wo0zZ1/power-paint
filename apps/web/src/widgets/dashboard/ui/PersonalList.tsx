@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   History,
@@ -16,9 +15,9 @@ import { ROUTES } from "@/shared/config";
 import { Button, ContentState, RetryState, LoadingState } from "@/shared/ui";
 
 import {
-  libraryRows,
-  loadLibraryPage,
-} from "@/entities/resource/model/library";
+  useLibraryRows,
+  useLibraryNames,
+} from "@/entities/resource/model/queries";
 
 import { useFavorites } from "@/features/personal-library/useFavorites";
 
@@ -33,20 +32,11 @@ export function PersonalList({
   const errors = useTranslations("errors");
   const t = useTranslations("library"),
     format = useFormatter();
-  const history = useQuery({
-    queryKey: ["library", actor, "history"],
-    queryFn: ({ signal }) => libraryRows("history", signal),
-    enabled: list === "history",
-  });
+  const history = useLibraryRows(actor, "history", list === "history");
   const source = list === "history" ? history : rows;
   const [count, setCount] = useState(10);
   const entries = source.data?.slice(0, count);
-  const result = useQuery({
-    queryKey: ["library", actor, list, "names", entries],
-    enabled: Boolean(entries),
-    gcTime: 0,
-    queryFn: ({ signal }) => loadLibraryPage(entries ?? [], fetch, signal),
-  });
+  const result = useLibraryNames(actor, list, entries);
   if (source.isError || result.isError)
     return (
       <RetryState

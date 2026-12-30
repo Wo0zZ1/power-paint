@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
-import { WORKSPACES_QUERY_KEY } from "@/shared/constants/queryKeys";
+import { dashboardKeys, workspacesKeys } from "@/shared/api/queryKeys";
 
 import { WorkspacesApi } from "./api";
 
@@ -13,10 +12,11 @@ export const useCreateWorkspaceMutation = () => {
   return useMutation({
     mutationFn: WorkspacesApi.createOne,
 
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]}),
-      queryClient.invalidateQueries({ queryKey: [WORKSPACES_QUERY_KEY] }),
-    ]),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: workspacesKeys.all }),
+      ]),
 
     onError: (error, variables) => {
       console.error("Error creating workspace:", error, variables);
@@ -30,10 +30,11 @@ export const useUpdateWorkspaceMutation = () => {
   return useMutation({
     mutationFn: WorkspacesApi.updateOne,
 
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]}),
-      queryClient.invalidateQueries({ queryKey: [WORKSPACES_QUERY_KEY] }),
-    ]),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: workspacesKeys.all }),
+      ]),
 
     onError: (error, variables) => {
       console.error("Error updating workspace:", error, variables);
@@ -47,10 +48,11 @@ export const useDeleteWorkspaceMutation = () => {
   return useMutation({
     mutationFn: WorkspacesApi.removeOne,
 
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]}),
-      queryClient.invalidateQueries({ queryKey: [WORKSPACES_QUERY_KEY] }),
-    ]),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: workspacesKeys.all }),
+      ]),
 
     onError: (error, variables) => {
       console.error("Error deleting workspace:", error, variables);

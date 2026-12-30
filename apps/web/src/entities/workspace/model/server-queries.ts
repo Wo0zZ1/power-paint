@@ -2,7 +2,7 @@ import { MAX_WORKSPACES_PAGE_SIZE } from "@power-paint/contracts";
 import type { WorkspaceType } from "@power-paint/db";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
-import { WORKSPACES_QUERY_KEY } from "@/shared/constants";
+import { workspacesKeys } from "@/shared/api/queryKeys";
 
 import { WorkspacesApi } from "./api";
 
@@ -18,7 +18,7 @@ export const getWorkspacesQueryOption = ({
   cookieString: string;
 }) => {
   return queryOptions({
-    queryKey: [WORKSPACES_QUERY_KEY, "list", { type, limit, manageable }],
+    queryKey: workspacesKeys.list({ type, limit, manageable }),
     queryFn: () =>
       WorkspacesApi.getAll({ type, limit, manageable, cookieString }),
   });
@@ -43,7 +43,7 @@ export const getWorkspacesInfiniteQueryOption = ({
   cookieString: string;
 }) => {
   return infiniteQueryOptions({
-    queryKey: [WORKSPACES_QUERY_KEY, "infinite", { type }],
+    queryKey: workspacesKeys.infinite(type),
     queryFn: ({ pageParam }) =>
       WorkspacesApi.getAll({ type, cursor: pageParam, cookieString }),
     initialPageParam: undefined as string | undefined,
@@ -59,7 +59,7 @@ export const getWorkspaceQueryOption = ({
   cookieString: string;
 }) => {
   return queryOptions({
-    queryKey: [WORKSPACES_QUERY_KEY, workspaceId],
+    queryKey: workspacesKeys.detail(workspaceId),
     queryFn: () => WorkspacesApi.getOne({ workspaceId, cookieString }),
   });
 };

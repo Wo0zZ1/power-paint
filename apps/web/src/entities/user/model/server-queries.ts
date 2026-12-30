@@ -1,8 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { USERS_QUERY_KEY } from "@/shared/constants";
-
 import { UsersApi } from "./api";
+import { usersKeys } from "./queryKeys";
 
 export const getUserQueryOption = ({
   userId,
@@ -12,7 +11,7 @@ export const getUserQueryOption = ({
   cookieString: string;
 }) =>
   queryOptions({
-    queryKey: [USERS_QUERY_KEY, "one", userId],
+    queryKey: usersKeys.detail(userId),
     queryFn: () => UsersApi.getOne({ userId, cookieString }),
   });
 
@@ -22,6 +21,6 @@ export const getOwnProfileQueryOption = ({
   cookieString: string;
 }) =>
   queryOptions({
-    queryKey: [USERS_QUERY_KEY, "me"],
+    queryKey: usersKeys.me(),
     queryFn: () => UsersApi.getOwn({ cookieString }),
   });

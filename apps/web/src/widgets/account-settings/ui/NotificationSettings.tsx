@@ -1,27 +1,15 @@
 "use client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 
 import { Button, Switch, Label } from "@/shared/ui";
 
-import { preferences, type Preferences } from "../model/preferences";
+import { useNotificationSettings } from "../model/notificationQueries";
 
 import { SettingsSection } from "./SettingsSection";
 
 export function NotificationSettings({ actor }: { actor: string }) {
   const t = useTranslations("library");
-  const client = useQueryClient();
-  const key = ["notification-settings", actor];
-  const query = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => preferences(undefined, fetch, signal),
-  });
-  const change = useMutation({
-    mutationFn: (data: Preferences) => preferences(data),
-    onSuccess: (data) => {
-      client.setQueryData(key, data);
-    },
-  });
+  const { query, change } = useNotificationSettings(actor);
   return (
     <SettingsSection title={t("notifications")} description={t("description")}>
       {query.isPending && <p role="status">{t("loading")}</p>}

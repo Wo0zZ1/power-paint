@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { NOTEBOOK_PAGES_QUERY_KEY } from "@/shared/constants";
-
 import { NotebookPagesApi } from "./api";
+import { notebookPagesKeys } from "./queryKeys";
 
 const usePageMutation = <TVariables, TData>(
   mutationFn: (variables: TVariables) => Promise<TData>,
@@ -12,7 +11,7 @@ const usePageMutation = <TVariables, TData>(
   return useMutation({
     mutationFn,
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: [NOTEBOOK_PAGES_QUERY_KEY] }),
+      queryClient.invalidateQueries({ queryKey: notebookPagesKeys.all }),
     onError: (error) => console.error("Notebook page mutation failed:", error),
   });
 };
