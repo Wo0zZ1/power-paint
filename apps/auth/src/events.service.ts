@@ -13,7 +13,7 @@ export class EventsService implements OnModuleDestroy {
 	private readonly publisher = createPublisher(CONFIG.REDIS_URL)
 
 	userCreated(payload: UserCreatedEvent) {
-		this.publisher.publish(EVENT_STREAMS.USER_CREATED, payload)
+		this.publisher.publish(EVENT_STREAMS.USER_CREATED, { ...payload, registration: true })
 	}
 
 	sessionsRevoked(payload: SessionRevokedEvent) {

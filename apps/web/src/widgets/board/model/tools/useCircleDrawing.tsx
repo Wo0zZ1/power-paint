@@ -2,7 +2,7 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import { useCallback, useEffect, useRef } from "react";
 
 import { DEFAULT_CAPTURE_TIMEOUT } from "@/shared/constants";
-import { useThrottledCallback } from "@/shared/lib/hooks";
+import { useFlushableFrame } from "@/shared/lib/hooks";
 
 import { useBoardStore } from "../core";
 import { screenToCanvas } from "../lib";
@@ -69,7 +69,7 @@ export const useCircleDrawing = () => {
       const minX = Math.min(cx, origin.x);
       const minY = Math.min(cy, origin.y);
 
-      useBoardStore.getState().updateElement(shapeIdRef.current, {
+      useBoardStore.getState().elementSync?.stage(shapeIdRef.current, {
         x: minX,
         y: minY,
         width,
@@ -84,6 +84,7 @@ export const useCircleDrawing = () => {
 
     const { undoManager, setTool, pureSelect, setSelectionType } =
       useBoardStore.getState();
+    useBoardStore.getState().elementSync?.flush();
     const currentId = shapeIdRef.current;
     shapeIdRef.current = null;
 
@@ -112,7 +113,7 @@ export const useCircleDrawing = () => {
 
   const containerRectRef = useRef<DOMRect | null>(null);
 
-  const onPointerMove = useThrottledCallback((e: PointerEvent) => {
+  const onPointerMove = useFlushableFrame((e: PointerEvent) => {
     if (!containerRectRef.current) return;
     moveDraw(
       e.clientX - containerRectRef.current.left,
@@ -122,9 +123,10 @@ export const useCircleDrawing = () => {
   });
 
   const onPointerUp = useCallback(() => {
+    onPointerMove.flush();
     endDraw();
     stopListeners.current();
-  }, [endDraw]);
+  }, [onPointerMove, endDraw]);
 
   const startPointerCircleDraw = useCallback(
     (e: KonvaEventObject<PointerEvent>) => {
@@ -140,16 +142,18 @@ export const useCircleDrawing = () => {
 
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
 
       stopListeners.current = () => {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
       };
     },
     [beginDraw, onPointerMove, onPointerUp],
   );
 
-  const onTouchDrawMove = useThrottledCallback((e: TouchEvent) => {
+  const onTouchDrawMove = useFlushableFrame((e: TouchEvent) => {
     if (e.touches.length >= 2) {
       cancelDraw();
       stopListeners.current();
@@ -165,9 +169,10 @@ export const useCircleDrawing = () => {
   });
 
   const onTouchDrawEnd = useCallback(() => {
+    onTouchDrawMove.flush();
     endDraw();
     stopListeners.current();
-  }, [endDraw]);
+  }, [onTouchDrawMove, endDraw]);
 
   const startTouchCircleDraw = useCallback(
     (e: KonvaEventObject<TouchEvent>) => {
@@ -182,10 +187,12 @@ export const useCircleDrawing = () => {
 
       window.addEventListener("touchmove", onTouchDrawMove);
       window.addEventListener("touchend", onTouchDrawEnd);
+      window.addEventListener("touchcancel", onTouchDrawEnd);
 
       stopListeners.current = () => {
         window.removeEventListener("touchmove", onTouchDrawMove);
         window.removeEventListener("touchend", onTouchDrawEnd);
+        window.removeEventListener("touchcancel", onTouchDrawEnd);
       };
     },
     [beginDraw, onTouchDrawMove, onTouchDrawEnd],

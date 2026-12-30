@@ -157,6 +157,31 @@ describe("версия и CORS-границы экспорта доски", () =
     );
   });
 
+  it("экспортирует объект, скрытый только отсечением за экраном", async () => {
+    let isVisible = false;
+    const visible = jest.fn((value?: boolean) => {
+      if (value === undefined) return isVisible;
+      isVisible = value;
+    });
+    const shape = {
+      ...base,
+      visible,
+      getClassName: () => "Rect",
+    };
+    const copy = {
+      getChildren: () => [shape],
+      getClientRect: () => bounds,
+      destroy: jest.fn(),
+    };
+    const layer = { clone: () => copy };
+
+    await expect(
+      exportBoard(layer as never, "#fff", "svg"),
+    ).resolves.toBeInstanceOf(Blob);
+    expect(visible).toHaveBeenCalledWith(true);
+    expect(copy.destroy).toHaveBeenCalledTimes(1);
+  });
+
   it("при tainted canvas в PNG выбрасывает понятную ошибку и уничтожает копию слоя", async () => {
     const copy = {
       getChildren: () => [

@@ -230,6 +230,7 @@ export async function exportBoard(
   const copy = layer.clone({ listening: false });
   try {
     const shapes = copy.getChildren() as Konva.Shape[];
+    shapes.forEach((shape) => shape.visible(true));
     if (
       !shapes.length ||
       shapes.some(

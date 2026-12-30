@@ -26,6 +26,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PropsWithChildren } from "react";
 
+import { ThemeProvider } from "@/shared/lib/theme";
+
 import { UsersApi } from "@/entities/user/model/api";
 
 import { EditProfileForm } from "./EditProfileForm";
@@ -53,7 +55,11 @@ function Providers({ children }: PropsWithChildren) {
     defaultOptions: { mutations: { retry: false } },
   });
 
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </QueryClientProvider>
+  );
 }
 
 describe("EditProfileForm component", () => {

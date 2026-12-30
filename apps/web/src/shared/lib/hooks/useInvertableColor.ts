@@ -1,36 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
-import { useTheme, getSystemTheme } from "@/shared/lib/theme";
+import { useTheme } from "@/shared/lib/theme";
 import { invertColor } from "@/shared/lib/utils";
 
-/**
- * A hook that returns a color inverted based on the user's theme.
- * Initialized with the default color to avoid SSR hydration mismatch,
- * then updates to the inverted color on mount and theme change.
- */
 export function useInvertableColor(color: string, invertable: boolean = true) {
-  const { themePreference } = useTheme();
+  const { resolvedTheme } = useTheme();
 
-  const [activeColor, setActiveColor] = useState(color);
-  const [isLoading, setIsloadding] = useState(true);
-
-  useEffect(() => {
-    const resolvedTheme =
-      themePreference === "system" ? getSystemTheme() : themePreference;
-
+  const activeColor = useMemo(() => {
     try {
-      const targetColor =
-        invertable && resolvedTheme === "dark" ? invertColor(color) : color;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setActiveColor(targetColor);
+      return invertable && resolvedTheme === "dark"
+        ? invertColor(color)
+        : color;
     } catch (error) {
       console.error(`Failed to invert color [${color}]:`, error);
+      return color;
     }
+  }, [resolvedTheme, color, invertable]);
 
-    setIsloadding(false);
-  }, [themePreference, color, invertable]);
-
-  return { activeColor, isLoading };
+  return { activeColor };
 }

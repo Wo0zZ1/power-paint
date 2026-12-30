@@ -1,38 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useState } from "react";
 
-/**
- * Throttles callback execution using requestAnimationFrame.
- * Uses a ref to always call the latest callback without recreating the throttled function.
- *
- * @param callback - Function to throttle
- * @returns Stable throttled version of the callback
- */
-export const useThrottledCallback = <Args extends unknown[], Return = void>(
-  callback: (...args: Args) => Return,
-): ((...args: Args) => void) => {
-  const rafRef = useRef<number | null>(null);
-  const callbackRef = useRef(callback);
+function createFrameCallback<Args extends unknown[]>(
+  callback: (...args: Args) => void,
+) {
+  let frame: number | undefined;
+  let pending: Args | undefined;
+
+  function cancel() {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+    pending = undefined;
+  }
+
+  function flush() {
+    const args = pending;
+    cancel();
+    if (args) callback(...args);
+  }
+
+  function schedule(...args: Args) {
+    pending = args;
+    frame ??= requestAnimationFrame(flush);
+  }
+
+  return {
+    schedule: Object.assign(schedule, { flush, cancel }),
+    setCallback(next: typeof callback) {
+      callback = next;
+    },
+  };
+}
+
+export function useFlushableFrame<Args extends unknown[]>(
+  callback: (...args: Args) => void,
+) {
+  const [frame] = useState(() => createFrameCallback(callback));
 
   useLayoutEffect(() => {
-    callbackRef.current = callback;
-  });
+    frame.setCallback(callback);
+  }, [callback, frame]);
+  useLayoutEffect(() => frame.schedule.cancel, [frame]);
 
-  const throttled = useCallback((...args: Args) => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+  return frame.schedule;
+}
 
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = null;
-      callbackRef.current(...args);
-    });
-  }, []); // stable reference — never recreated
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  return throttled;
-};
+export const useThrottledCallback = <Args extends unknown[], Return = void>(
+  callback: (...args: Args) => Return,
+): ((...args: Args) => void) => useFlushableFrame(callback);

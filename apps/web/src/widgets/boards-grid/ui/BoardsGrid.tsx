@@ -1,8 +1,10 @@
 "use client";
-
+import { LayoutDashboard } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/utils";
+
+import { ContentState } from "@/shared/ui";
 
 import { useGetBoardsQuery, BoardCard } from "@/entities/board";
 import type { Workspace } from "@/entities/workspace";
@@ -27,7 +29,6 @@ export function BoardsGrid({ workspace }: BoardsGridProps) {
     data: boards,
     isLoading,
     isError,
-    error,
   } = useGetBoardsQuery({
     workspaceId: workspace.id,
   });
@@ -47,7 +48,7 @@ export function BoardsGrid({ workspace }: BoardsGridProps) {
 
   if (isLoading) return <LoadingBoardGrid />;
 
-  if (isError) return <ErrorBoardGrid error={error} />;
+  if (isError) return <ErrorBoardGrid />;
 
   return (
     <>
@@ -69,7 +70,11 @@ export function BoardsGrid({ workspace }: BoardsGridProps) {
             />
           ))
         ) : (
-          <p className="text-muted-foreground">{t("board.empty")}</p>
+          <ContentState
+            layout="row"
+            icon={<LayoutDashboard />}
+            title={t("board.empty")}
+          />
         )}
       </div>
 

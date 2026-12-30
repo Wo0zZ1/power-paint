@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 
-import { useThrottledCallback } from "@/shared/lib/hooks";
+import { useFlushableFrame } from "@/shared/lib/hooks";
 
 import { useBoardStore } from "../core";
 
@@ -23,32 +23,32 @@ export const useDragElements = ({ canEdit }: UseDragElementsProps) => {
   }, []);
 
   const moveDrag = useCallback((clientX: number, clientY: number) => {
-    const { elements, selectedIds, viewport } = useBoardStore.getState();
+    const { elementSync, selectedIds, viewport } = useBoardStore.getState();
 
     const deltaX = (clientX - dragStartRef.current.x) / viewport.scale;
     const deltaY = (clientY - dragStartRef.current.y) / viewport.scale;
 
-    const updates = new Map<string, { x: number; y: number }>();
+    if (!elementSync || (!deltaX && !deltaY)) return;
     selectedIds.forEach((id) => {
-      const element = elements.get(id);
+      const element = elementSync.get(id);
       if (!element) return;
-      updates.set(id, { x: element.x + deltaX, y: element.y + deltaY });
+      elementSync.stage(id, { x: element.x + deltaX, y: element.y + deltaY });
     });
-
-    useBoardStore.getState().updateElements(updates);
 
     dragStartRef.current = { x: clientX, y: clientY };
   }, []);
 
   // ── Pointer (mouse/pen — touch фильтруется) ──
 
-  const onPointerMove = useThrottledCallback((e: PointerEvent) => {
+  const onPointerMove = useFlushableFrame((e: PointerEvent) => {
     moveDrag(e.clientX, e.clientY);
   });
 
   const onPointerUp = useCallback(() => {
+    onPointerMove.flush();
+    useBoardStore.getState().elementSync?.flush();
     stopListeners.current();
-  }, []);
+  }, [onPointerMove]);
 
   const startPointerDrag = useCallback(
     (e: Konva.KonvaEventObject<PointerEvent>) => {
@@ -63,10 +63,12 @@ export const useDragElements = ({ canEdit }: UseDragElementsProps) => {
 
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
 
       stopListeners.current = () => {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
       };
     },
     [canEdit, beginDrag, onPointerMove, onPointerUp],
@@ -74,8 +76,9 @@ export const useDragElements = ({ canEdit }: UseDragElementsProps) => {
 
   // ── Touch ──
 
-  const onTouchDragMove = useThrottledCallback((e: TouchEvent) => {
+  const onTouchDragMove = useFlushableFrame((e: TouchEvent) => {
     if (e.touches.length >= 2) {
+      useBoardStore.getState().elementSync?.flush();
       stopListeners.current();
       return;
     }
@@ -85,8 +88,10 @@ export const useDragElements = ({ canEdit }: UseDragElementsProps) => {
   });
 
   const onTouchDragEnd = useCallback(() => {
+    onTouchDragMove.flush();
+    useBoardStore.getState().elementSync?.flush();
     stopListeners.current();
-  }, []);
+  }, [onTouchDragMove]);
 
   const startTouchDrag = useCallback(
     (e: Konva.KonvaEventObject<TouchEvent>) => {
@@ -101,10 +106,12 @@ export const useDragElements = ({ canEdit }: UseDragElementsProps) => {
 
       window.addEventListener("touchmove", onTouchDragMove);
       window.addEventListener("touchend", onTouchDragEnd);
+      window.addEventListener("touchcancel", onTouchDragEnd);
 
       stopListeners.current = () => {
         window.removeEventListener("touchmove", onTouchDragMove);
         window.removeEventListener("touchend", onTouchDragEnd);
+        window.removeEventListener("touchcancel", onTouchDragEnd);
       };
     },
     [canEdit, beginDrag, onTouchDragMove, onTouchDragEnd],

@@ -2,14 +2,7 @@ import { Folder } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/shared/ui";
+import { ContentState } from "@/shared/ui";
 import { GoBackButton } from "@/shared/ui/goBackButton";
 
 export const metadata: Metadata = {
@@ -24,19 +17,13 @@ export default async function NotFoundPage() {
   const t = await getTranslations("workspace.notFound");
 
   return (
-    <div className="grow grid">
-      <Empty className="p-0 -mt-20" size={"lg"}>
-        <EmptyHeader>
-          <EmptyMedia size="lg" variant="icon">
-            <Folder />
-          </EmptyMedia>
-          <EmptyTitle size="lg">{t("title")}</EmptyTitle>
-          <EmptyDescription size="lg">{t("description")}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent size="lg">
-          <GoBackButton size="lg" variant="secondary" />
-        </EmptyContent>
-      </Empty>
-    </div>
+    <ContentState
+      layout="page"
+      icon={<Folder />}
+      title={t("title")}
+      description={t("description")}
+    >
+      <GoBackButton variant="outline" />
+    </ContentState>
   );
 }

@@ -1,20 +1,18 @@
 "use client";
-import { Bell } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Bell, CircleAlert } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
 
-import { ROUTES } from "@/shared/config";
-import { Button, Popover, PopoverTrigger, PopoverContent } from "@/shared/ui";
+import {
+  ContentState,
+  LoadingState,
+  Button,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/shared/ui";
 
-type Notice = {
-  id: string;
-  kind: "reply" | "mention";
-  pageId: string;
-  threadId: string;
-  readAt: string | null;
-  page: { title: string; notebookId: string };
-};
-const path = "/api/notebook-pages/notifications";
+import { loadInbox, noticeHref, type Notice } from "../model/inbox";
 
 export function Notifications() {
   const t = useTranslations();
@@ -26,15 +24,10 @@ export function Notifications() {
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
-        const response = await fetch(path, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("Cannot load notifications");
-        const data: Notice[] = await response.json();
+        const data = await loadInbox(controller.signal);
         if (!controller.signal.aborted) {
-          setItems(data);
-          setFailed(false);
+          setItems(data.items);
+          setFailed(data.failed);
         }
       } catch {
         if (!controller.signal.aborted) {
@@ -51,9 +44,9 @@ export function Notifications() {
     };
   }, [revision]);
   const unread = items?.filter((item) => !item.readAt).length ?? 0;
-  const read = useCallback(async (id: string) => {
+  const read = useCallback(async (readUrl: string) => {
     try {
-      const response = await fetch(path + "/" + id + "/read", {
+      const response = await fetch(readUrl, {
         method: "POST",
         keepalive: true,
       });
@@ -65,7 +58,11 @@ export function Notifications() {
   return (
     <Popover
       onOpenChange={(open) => {
-        if (open) refresh((n) => n + 1);
+        if (!open) return;
+        // Пока меню было закрыто, доступ к материалу могли отозвать.
+        setItems(undefined);
+        setFailed(false);
+        refresh((n) => n + 1);
       }}
     >
       <PopoverTrigger asChild>
@@ -88,46 +85,91 @@ export function Notifications() {
         className="max-h-[70dvh] w-80 max-w-[calc(100vw-2rem)] overflow-auto p-2"
       >
         <h2 className="p-2 text-sm font-semibold">{t("inbox.title")}</h2>
-        {!items?.length && (
-          <p className="p-2 text-sm text-muted-foreground">
-            {t(
-              failed
-                ? "errors.unknown_error"
-                : items
-                  ? "inbox.empty"
-                  : "loading",
-            )}
-          </p>
+        {failed ? (
+          <ContentState
+            layout="panel"
+            error
+            icon={<CircleAlert />}
+            title={t("errors.unknown_error")}
+          />
+        ) : !items ? (
+          <LoadingState label={t("loading")} />
+        ) : (
+          !items.length && (
+            <ContentState
+              layout="panel"
+              icon={<Bell />}
+              title={t("inbox.empty")}
+            />
+          )
         )}
         {items?.map((item) => (
-          <a
-            key={item.id}
-            className="block rounded-md p-2 text-sm hover:bg-accent"
-            href={
-              ROUTES.NOTEBOOK(item.page.notebookId, item.pageId) +
-              "#comment-" +
-              item.threadId
-            }
-            onClick={() => {
-              if (!item.readAt) void read(item.id);
-            }}
-          >
-            <span className="flex items-center gap-2">
-              {!item.readAt && (
-                <span
-                  aria-label={t("inbox.unread")}
-                  role="img"
-                  className="size-2 rounded-full bg-primary"
-                />
-              )}
-              {t("inbox." + item.kind)}
-            </span>
-            <span className="block truncate text-muted-foreground">
-              {item.page.title || t("notebook.page.untitled")}
-            </span>
-          </a>
+          <NoticeRow key={item.readUrl} item={item} read={read} />
         ))}
       </PopoverContent>
     </Popover>
+  );
+}
+
+function NoticeRow({
+  item,
+  read,
+}: {
+  item: Notice;
+  read: (url: string) => Promise<void>;
+}) {
+  const t = useTranslations();
+  const format = useFormatter();
+  const href = noticeHref(item);
+  const detail =
+    "page" in item
+      ? item.page.title || t("notebook.page.untitled")
+      : (item.target?.name ?? item.trashName);
+  const content = (
+    <>
+      <span className="flex items-center gap-2">
+        {!item.readAt && (
+          <span
+            aria-label={t("inbox.unread")}
+            role="img"
+            className="size-2 shrink-0 rounded-full bg-primary"
+          />
+        )}
+        {t("inbox." + item.kind)}
+      </span>
+      {detail && (
+        <span className="block truncate text-muted-foreground">{detail}</span>
+      )}
+      {"expiresAt" in item && item.expiresAt && (
+        <time
+          className="block text-xs text-muted-foreground"
+          dateTime={item.expiresAt}
+        >
+          {t("materials.expires", {
+            date: format.dateTime(new Date(item.expiresAt), {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
+          })}
+        </time>
+      )}
+    </>
+  );
+  const onClick = () => {
+    if (!item.readAt) void read(item.readUrl);
+  };
+  const className =
+    "block w-full rounded-md p-2 text-left text-sm hover:bg-accent";
+  if (href)
+    return (
+      <a className={className} href={href} onClick={onClick}>
+        {content}
+      </a>
+    );
+  if (item.readAt) return <div className="p-2 text-sm">{content}</div>;
+  return (
+    <button type="button" className={className} onClick={onClick}>
+      {content}
+    </button>
   );
 }

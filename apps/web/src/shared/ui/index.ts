@@ -14,6 +14,7 @@ export * from "./label";
 export * from "./input";
 export * from "./spinner";
 export * from "./empty";
+export * from "./ContentState";
 export * from "./select";
 export * from "./goBackButton";
 export * from "./kbd";

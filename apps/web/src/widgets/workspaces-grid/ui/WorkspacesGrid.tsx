@@ -1,8 +1,8 @@
 "use client";
-
+import { Folder } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, Spinner } from "@/shared/ui";
+import { Button, ContentState, Spinner } from "@/shared/ui";
 
 import {
   useGetWorkspacesInfiniteQuery,
@@ -25,7 +25,6 @@ export function WorkspacesGrid() {
     data,
     isLoading,
     isError,
-    error,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -47,7 +46,7 @@ export function WorkspacesGrid() {
 
   if (isLoading) return <LoadingWorkspaceGrid />;
 
-  if (isError) return <ErrorWorkspaceGrid error={error} />;
+  if (isError) return <ErrorWorkspaceGrid />;
 
   return (
     <>
@@ -65,7 +64,11 @@ export function WorkspacesGrid() {
             />
           ))
         ) : (
-          <p className="text-muted-foreground">{t("workspace.empty")}</p>
+          <ContentState
+            layout="row"
+            icon={<Folder />}
+            title={t("workspace.empty")}
+          />
         )}
       </div>
 

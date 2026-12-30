@@ -144,6 +144,7 @@ model Profile {
 }
 
 model Workspace {
+  notices BoardNotice[]
   id          String        @id @default(uuid())
   name        String
   ownerId     String        @map("owner_id")
@@ -156,6 +157,7 @@ model Workspace {
 
   boards  Board[]
   members WorkspaceMember[]
+  activity WorkspaceActivity[]
 
   // Событие о новом пользователе может прийти повторно, а второй личной области
   // быть не должно. Проверка в обработчике гонку двух доставок не закрывает.
@@ -164,7 +166,32 @@ model Workspace {
   @@schema("boards")
 }
 
+enum WorkspaceActivityKind {
+  created
+  renamed
+  access_changed
+  owner_changed
+  members_changed
+
+  @@schema("boards")
+}
+
+model WorkspaceActivity {
+  id          String                @id @default(uuid())
+  workspaceId String                @map("workspace_id")
+  actorId     String                @map("actor_id")
+  kind        WorkspaceActivityKind
+  createdAt   DateTime              @default(now()) @map("created_at")
+  workspace   Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt, id])
+  @@index([createdAt])
+  @@map("workspace_activity")
+  @@schema("boards")
+}
+
 model Board {
+  notices BoardNotice[]
   trash BoardTrash?
   invitations BoardInvitation[]
   id           String      @id @default(uuid())
@@ -187,11 +214,35 @@ model Board {
 }
 
 model BoardTrash {
+  notices BoardNotice[]
   resourceId String @id @map("resource_id")
   deletedAt DateTime @default(now()) @map("deleted_at")
   resource Board @relation(fields: [resourceId], references: [id], onDelete: Cascade)
 
+  @@index([deletedAt, resourceId])
   @@map("board_trash")
+  @@schema("boards")
+}
+
+model BoardNotice {
+  id          String    @id @default(uuid())
+  recipientId String    @map("recipient_id")
+  kind        String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  readAt      DateTime? @map("read_at")
+  resourceId  String?   @map("resource_id")
+  trashId     String?   @map("trash_id")
+  resource    Board?  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  trash       BoardTrash? @relation(fields: [trashId], references: [resourceId], onDelete: Cascade)
+  workspaceId String? @map("workspace_id")
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  welcomeFor  String? @unique @map("welcome_for")
+
+  @@index([recipientId, createdAt, id])
+  @@index([resourceId])
+  @@index([trashId])
+  @@index([workspaceId])
+  @@map("account_notice")
   @@schema("boards")
 }
 
@@ -235,6 +286,7 @@ model WorkspaceMember {
 }
 
 model Notebook {
+  notices NotebookNotice[]
   trash NotebookTrash?
   invitations NotebookInvitation[]
   id          String               @id @default(uuid())
@@ -256,11 +308,31 @@ model Notebook {
 }
 
 model NotebookTrash {
+  notices NotebookNotice[]
   resourceId String @id @map("resource_id")
   deletedAt DateTime @default(now()) @map("deleted_at")
   resource Notebook @relation(fields: [resourceId], references: [id], onDelete: Cascade)
 
+  @@index([deletedAt, resourceId])
   @@map("notebook_trash")
+  @@schema("notebooks")
+}
+
+model NotebookNotice {
+  id          String    @id @default(uuid())
+  recipientId String    @map("recipient_id")
+  kind        String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  readAt      DateTime? @map("read_at")
+  resourceId  String?   @map("resource_id")
+  trashId     String?   @map("trash_id")
+  resource    Notebook?  @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  trash       NotebookTrash? @relation(fields: [trashId], references: [resourceId], onDelete: Cascade)
+
+  @@index([recipientId, createdAt, id])
+  @@index([resourceId])
+  @@index([trashId])
+  @@map("account_notice")
   @@schema("notebooks")
 }
 
@@ -393,6 +465,34 @@ model PageVersion {
   @@schema("notebooks")
 }
 
+model BoardCleanup {
+  id          String   @id
+  availableAt DateTime @default(now()) @map("available_at") @db.Timestamptz(3)
+
+  @@index([availableAt])
+  @@map("board_cleanup")
+  @@schema("boards")
+}
+
+model PageCleanup {
+  id          String    @id
+  availableAt DateTime? @default(now()) @map("available_at") @db.Timestamptz(3)
+
+  @@index([availableAt])
+  @@map("page_cleanup")
+  @@schema("notebooks")
+}
+
+model FileCleanup {
+  key         String   @id
+  deleting    Boolean  @default(false)
+  availableAt DateTime? @default(now()) @map("available_at") @db.Timestamptz(3)
+
+  @@index([availableAt])
+  @@map("file_cleanup")
+  @@schema("notebooks")
+}
+
 model Attachment {
   id              String   @id @default(uuid())
   pageId          String   @map("page_id")
@@ -407,6 +507,7 @@ model Attachment {
   page NotebookPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
 
   @@index([pageId, createdAt])
+  @@index([providerFileKey])
   @@map("attachment")
   @@schema("notebooks")
 }

@@ -17,6 +17,7 @@ import type { PropsWithChildren } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { DEFAULT_USER_COLORS } from "@/shared/constants";
+import { ThemeProvider } from "@/shared/lib/theme";
 
 import { SignupFormStep2 } from "./SignupFormStep2";
 
@@ -39,7 +40,11 @@ function Form({ children }: PropsWithChildren) {
     },
   });
 
-  return <FormProvider {...form}>{children}</FormProvider>;
+  return (
+    <FormProvider {...form}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </FormProvider>
+  );
 }
 
 describe("SignupFormStep2 component", () => {

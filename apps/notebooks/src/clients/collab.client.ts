@@ -13,6 +13,11 @@ const RESTORE_TIMEOUT_MS = 15_000
 
 @Injectable()
 export class CollabClient {
+	async recheck(pageId: string) {
+		const response = await this.request(pageId, 'recheck', { method: 'POST', redirect: 'error' })
+		if (response.status !== 204) throw this.unavailable()
+	}
+
 	async invalidatePages(ids: string[]) {
 		const batchSize = 100
 		for (let i = 0; i < ids.length; i += batchSize) {

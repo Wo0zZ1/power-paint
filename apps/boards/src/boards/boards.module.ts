@@ -12,6 +12,7 @@ import { InternalBoardsController } from './internal.controller'
 import { BoardsService } from './boards.service'
 import { PreviewController } from './preview.controller'
 import { PreviewService } from './preview.service'
+import { BoardTrashCleanup } from './trash-cleanup'
 
 @Module({
 	imports: [EventsModule],
@@ -22,6 +23,7 @@ import { PreviewService } from './preview.service'
 		UsersClient,
 		MembersService,
 		BoardRepository,
+		BoardTrashCleanup,
 		BoardsService,
 		PreviewService,
 	],

@@ -31,10 +31,10 @@ export function NotificationSettings({ actor }: { actor: string }) {
         </Button>
       )}
       {query.data && (
-        <div className="grid gap-5">
+        <div className="grid gap-4">
           {(["mentions", "replies"] as const).map((field) => (
             <div
-              className="flex items-center justify-between gap-4 sm:max-w-sm"
+              className="flex items-center justify-between gap-4"
               key={field}
             >
               <Label htmlFor={field}>{t(field)}</Label>

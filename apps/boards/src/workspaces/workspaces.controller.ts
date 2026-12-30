@@ -3,6 +3,7 @@ import {
 	Controller,
 	Delete,
 	Get,
+	Header,
 	Param,
 	Patch,
 	Post,
@@ -15,6 +16,7 @@ import { CurrentUserId, OptionalUserId } from '../currentUserId.decorator'
 import {
 	CreateWorkspaceDto,
 	UpdateWorkspaceDto,
+	WorkspaceActivityQueryDto,
 	WorkspacesQueryDto,
 } from './workspace.dto'
 import { WorkspacesService } from './workspaces.service'
@@ -37,6 +39,17 @@ export class WorkspacesController {
 	@ApiOperation({ summary: 'Название области для метаданных страницы' })
 	getMeta(@Param('id') id: string) {
 		return this.workspaces.getMeta(id)
+	}
+
+	@Get(':id/activity')
+	@Header('Cache-Control', 'private, no-store')
+	@ApiOperation({ summary: 'История изменений команды для её участников' })
+	activity(
+		@Param('id') id: string,
+		@Query() query: WorkspaceActivityQueryDto,
+		@CurrentUserId() actorId: string,
+	) {
+		return this.workspaces.activity(id, query, actorId)
 	}
 
 	@Get(':id')

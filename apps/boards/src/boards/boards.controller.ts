@@ -46,6 +46,17 @@ export class BoardsController {
 		return this.boards.getAll(query, actorId)
 	}
 
+	@Get('notifications')
+	@Header('Cache-Control', 'private, no-store')
+	notifications(@CurrentUserId() actor: string) {
+		return this.boards.notifications(actor)
+	}
+
+	@Post('notifications/:id/read')
+	readNotice(@Param('id', ParseUUIDPipe) id: string, @CurrentUserId() actor: string) {
+		return this.boards.readNotice(actor, id)
+	}
+
 	@Get('trash')
 	@Header('Cache-Control', 'private, no-store')
 	trash(@CurrentUserId() actor: string) {

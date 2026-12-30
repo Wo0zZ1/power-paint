@@ -22,15 +22,15 @@ export function TransformerTool({ canEdit }: TransformerToolProps) {
 
   const selectedIds = useBoardStore(useShallow((s) => s.selectedIds));
   const selectionType = useBoardStore(useShallow((s) => s.selectionType));
-  const elements = useBoardStore(useShallow((s) => s.elements));
 
   const viewportScale = useBoardStore((s) => s.viewport.scale);
   const shiftPressed = useBoardStore((s) => s.modifiers.shift);
 
-  const { handleTransformStart, handleTransform } = useTransformer({ canEdit });
+  const { handleTransformStart, handleTransform, handleTransformEnd } =
+    useTransformer({ canEdit });
 
-  const isTextSelected = Array.from(selectedIds).some(
-    (id) => elements.get(id)?.type === "text",
+  const isTextSelected = useBoardStore((s) =>
+    Array.from(s.selectedIds).some((id) => s.elements.get(id)?.type === "text"),
   );
 
   const keepRatio = selectedIds.size > 1 || shiftPressed;
@@ -43,10 +43,11 @@ export function TransformerTool({ canEdit }: TransformerToolProps) {
     enabledAnchors = ["top-left", "top-right", "bottom-left", "bottom-right"];
   }
 
-  const presentSelectedIds = Array.from(selectedIds)
-    .filter((id) => elements.has(id))
-    .sort()
-    .join(",");
+  const presentSelectedIds = useBoardStore(
+    useShallow((s) =>
+      Array.from(s.selectedIds).filter((id) => s.elements.has(id)),
+    ),
+  );
 
   useEffect(() => {
     const transformer = transformerRef.current;
@@ -57,7 +58,7 @@ export function TransformerTool({ canEdit }: TransformerToolProps) {
     const contentLayer = useBoardStore.getState().contentLayer;
     if (!contentLayer) return;
 
-    const validIds = presentSelectedIds ? presentSelectedIds.split(",") : [];
+    const validIds = [...presentSelectedIds].sort();
     const nodes = getKonvaNodesFromLayer(contentLayer, validIds);
 
     transformer.nodes(nodes);
@@ -99,6 +100,7 @@ export function TransformerTool({ canEdit }: TransformerToolProps) {
       flipEnabled={false}
       onTransformStart={handleTransformStart}
       onTransform={handleTransform}
+      onTransformEnd={handleTransformEnd}
     />
   );
 }

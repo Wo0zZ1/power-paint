@@ -1,9 +1,7 @@
-import {checkParent} from "./page-tree";
 import { createHash } from "node:crypto";
 
 import {
   ConflictException,
-  HttpException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -16,33 +14,22 @@ import type {
 import type { NotebookPage, Prisma } from "@power-paint/db";
 
 import { PrismaService } from "../prisma.service";
+import { checkParent } from "./page-tree";
+import {
+  PageConflictError,
+  readOperation,
+  runPageOperation,
+  serializeOperation,
+} from "./page-operation";
 
-export class PageConflictError extends HttpException {
-  readonly statusCode = 409;
-  readonly code = "REVISION_CONFLICT";
+export { PageConflictError } from "./page-operation";
 
-  constructor(readonly page: NotebookPage) {
-    super({ statusCode: 409, code: "REVISION_CONFLICT", page }, 409);
-  }
-}
-
-type PageAction = "create" | "rename" | "delete" | "restore" | "reorder" | "recovery";
 // Скрываем копию существующим фильтром доступа до подтверждения содержимого.
 const RECOVERY_PENDING_AT = new Date(0);
 
 export const isRecoveryPending = (deletedAt: Date | null) =>
-  deletedAt !== null && new Date(deletedAt).getTime() === RECOVERY_PENDING_AT.getTime();
-type OperationScope = {
-  operationId: string;
-  action: PageAction;
-  notebookId?: string;
-  pageId?: string | null;
-};
-type StoredOperation = {
-  notebookId: string;
-  pageId: string | null;
-  result: Prisma.JsonValue;
-};
+  deletedAt !== null &&
+  new Date(deletedAt).getTime() === RECOVERY_PENDING_AT.getTime();
 
 function copiedAttachmentId(pageId: string, attachmentId: string) {
   const id = createHash("sha256")
@@ -61,31 +48,6 @@ function copiedAttachmentId(pageId: string, attachmentId: string) {
   ].join("-");
 }
 
-const readOperation = <T>(row: StoredOperation, scope: OperationScope): T => {
-  if (
-    (scope.notebookId !== undefined && row.notebookId !== scope.notebookId) ||
-    (scope.pageId !== undefined && row.pageId !== scope.pageId)
-  )
-    throw new ConflictException("Operation scope mismatch");
-
-  const { result } = row;
-  if (
-    result &&
-    typeof result === "object" &&
-    !Array.isArray(result) &&
-    "action" in result &&
-    "value" in result
-  ) {
-    if (result.action !== scope.action)
-      throw new ConflictException("Operation scope mismatch");
-    return result.value as T;
-  }
-  return result as T;
-};
-
-const serializeOperation = (action: PageAction, value: NotebookPage | NotebookPage[]): Prisma.InputJsonValue =>
-  JSON.parse(JSON.stringify({ action, value }));
-
 const getPage = async (
   transaction: Prisma.TransactionClient,
   id: string,
@@ -97,18 +59,26 @@ const getPage = async (
   return page;
 };
 
-async function restoreLocation(transaction: Prisma.TransactionClient, id: string) {
+async function restoreLocation(
+  transaction: Prisma.TransactionClient,
+  id: string,
+) {
   const { notebookId, parentId } = await getPage(transaction, id);
-  const parent = parentId && await transaction.notebookPage.findFirst({
-    where: { id: parentId, notebookId, deletedAt: null },
-    select: { id: true },
-  });
+  const parent =
+    parentId &&
+    (await transaction.notebookPage.findFirst({
+      where: { id: parentId, notebookId, deletedAt: null },
+      select: { id: true },
+    }));
   const last = await transaction.notebookPage.findFirst({
     where: { notebookId, deletedAt: null },
     orderBy: { position: "desc" },
     select: { position: true },
   });
-  return { parentId: parent ? parent.id : null, position: (last?.position ?? 0) + 1 };
+  return {
+    parentId: parent ? parent.id : null,
+    position: (last?.position ?? 0) + 1,
+  };
 }
 
 @Injectable()
@@ -173,7 +143,11 @@ export class NotebookPageRepository {
     return this.createWithOperation(notebookId, data, userId, "create");
   }
 
-  reserveRecoveryPage(notebookId: string, data: CreateNotebookPageData, userId: string) {
+  reserveRecoveryPage(
+    notebookId: string,
+    data: CreateNotebookPageData,
+    userId: string,
+  ) {
     return this.createWithOperation(notebookId, data, userId, "recovery");
   }
 
@@ -181,14 +155,21 @@ export class NotebookPageRepository {
     const scope = { pageId: id, action: "recovery", operationId } as const;
     return this.prisma.client.$transaction(async (transaction) => {
       const readResult = async () => {
-        const operation = await transaction.notebookPageOperation.findUnique({ where: { operationId } });
-        if (!operation) throw new NotFoundException("Recovery operation not found");
+        const operation = await transaction.notebookPageOperation.findUnique({
+          where: { operationId },
+        });
+        if (!operation)
+          throw new NotFoundException("Recovery operation not found");
         return readOperation<NotebookPage>(operation, scope);
       };
       const reserved = await readResult();
       if (!isRecoveryPending(reserved.deletedAt)) return reserved;
       const updated = await transaction.notebookPage.updateMany({
-        where: { id, revision: reserved.revision, deletedAt: RECOVERY_PENDING_AT },
+        where: {
+          id,
+          revision: reserved.revision,
+          deletedAt: RECOVERY_PENDING_AT,
+        },
         data: { deletedAt: null },
       });
       if (!updated.count) {
@@ -211,7 +192,8 @@ export class NotebookPageRepository {
     userId: string,
     action: "create" | "recovery",
   ) {
-    return this.runOperation(
+    return runPageOperation(
+      this.prisma,
       {
         notebookId,
         action,
@@ -219,7 +201,13 @@ export class NotebookPageRepository {
         operationId: data.operationId,
       },
       async (transaction) => {
-        if(data.parentId)await checkParent(transaction,notebookId,data.clientPageId,data.parentId);
+        if (data.parentId)
+          await checkParent(
+            transaction,
+            notebookId,
+            data.clientPageId,
+            data.parentId,
+          );
         const lastPage = await transaction.notebookPage.findFirst({
           where: { notebookId },
           orderBy: { position: "desc" },
@@ -228,7 +216,7 @@ export class NotebookPageRepository {
         const page = await transaction.notebookPage.create({
           data: {
             id: data.clientPageId,
-            ...(data.parentId && {parentId:data.parentId}),
+            ...(data.parentId && { parentId: data.parentId }),
             notebookId,
             title: data.title,
             createdBy: userId,
@@ -242,10 +230,14 @@ export class NotebookPageRepository {
   }
 
   renamePage(id: string, data: UpdateNotebookPageData) {
-    return this.runOperation(
+    return runPageOperation(
+      this.prisma,
       { pageId: id, action: "rename", operationId: data.operationId },
       async (transaction) => {
-        if(data.parentId!==undefined){const current=await getPage(transaction,id); await checkParent(transaction,current.notebookId,id,data.parentId)}
+        if (data.parentId !== undefined) {
+          const current = await getPage(transaction, id);
+          await checkParent(transaction, current.notebookId, id, data.parentId);
+        }
         const updated = await transaction.notebookPage.updateMany({
           where: { id, revision: data.expectedRevision, deletedAt: null },
           data: {
@@ -262,7 +254,8 @@ export class NotebookPageRepository {
   }
 
   setDeleted(id: string, data: NotebookPageMutation, deleted: boolean) {
-    return this.runOperation(
+    return runPageOperation(
+      this.prisma,
       {
         pageId: id,
         action: deleted ? "delete" : "restore",
@@ -278,7 +271,7 @@ export class NotebookPageRepository {
           },
           data: {
             deletedAt: deleted ? new Date() : null,
-            ...(!deleted && await restoreLocation(transaction, id)),
+            ...(!deleted && (await restoreLocation(transaction, id))),
             revision: { increment: 1 },
           },
         });
@@ -289,8 +282,12 @@ export class NotebookPageRepository {
           create: { pageId: id, ignoreBefore: new Date() },
           update: {
             ignoreBefore: new Date(),
-            firstChange: null, lastChange: null, nextChange: null,
-            availableAt: null, lease: null, attempts: 0,
+            firstChange: null,
+            lastChange: null,
+            nextChange: null,
+            availableAt: null,
+            lease: null,
+            attempts: 0,
           },
         });
         return { notebookId: page.notebookId, pageId: id, value: page };
@@ -299,7 +296,8 @@ export class NotebookPageRepository {
   }
 
   reorderPages(notebookId: string, data: ReorderNotebookPagesData) {
-    return this.runOperation(
+    return runPageOperation(
+      this.prisma,
       {
         notebookId,
         pageId: null,
@@ -330,43 +328,5 @@ export class NotebookPageRepository {
         return { notebookId, pageId: null, value: pages };
       },
     );
-  }
-
-  private async runOperation<T extends NotebookPage | NotebookPage[]>(
-    scope: OperationScope,
-    apply: (transaction: Prisma.TransactionClient) => Promise<{
-      notebookId: string;
-      pageId: string | null;
-      value: T;
-    }>,
-  ): Promise<T> {
-    const where = { operationId: scope.operationId };
-    try {
-      return await this.prisma.client.$transaction(async (transaction) => {
-        const saved = await transaction.notebookPageOperation.findUnique({
-          where,
-        });
-        if (saved) return readOperation<T>(saved, scope);
-
-        const { notebookId, pageId, value } = await apply(transaction);
-        const result = serializeOperation(scope.action, value);
-        await transaction.notebookPageOperation.create({
-          data: { ...where, notebookId, pageId, result },
-        });
-        return value;
-      });
-    } catch (error) {
-      const duplicate =
-        error &&
-        typeof error === "object" &&
-        "code" in error &&
-        error.code === "P2002";
-      if (!duplicate && !(error instanceof PageConflictError)) throw error;
-      const saved = await this.prisma.client.notebookPageOperation.findUnique({
-        where,
-      });
-      if (saved) return readOperation<T>(saved, scope);
-      throw error;
-    }
   }
 }

@@ -44,46 +44,43 @@ export function FeatureCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       className={cn(
-        "group relative h-120 bg-[#030507] border border-[#ffffff1a] rounded-xl overflow-hidden transition-transform duration-300 hover:scale-105",
+        "group relative row-span-3 grid grid-rows-subgrid gap-y-0 bg-[#030507] border border-[#ffffff1a] rounded-xl overflow-hidden transition-colors hover:border-white/25",
         className,
       )}
     >
-      <div className="h-full flex flex-col gap-y-2">
-        <div className="flex flex-col gap-1 p-4.5">
-          <h2 className="text-white font-bold text-[20px] tracking-[5%] truncate">
-            {title}
-          </h2>
-          <p className="text-[#a1a1a1] text-[14px] tracking-[-5%] leading-[125%] line-clamp-4 mt-1">
-            {description}
-          </p>
-        </div>
+      <h2 className="px-6 pt-6 text-white text-xl leading-tight font-semibold tracking-tight text-balance">
+        {title}
+      </h2>
+      <p className="px-6 pt-1.5 pb-4 text-sm leading-[1.125rem] text-neutral-300">
+        {description}
+      </p>
 
-        <div
-          className={cn("relative max-w-125 w-full mx-auto h-full min-h-0", {
-            "mask-[radial-gradient(circle,black_30%,#0008_80%,#0000_100%)] [-webkit-mask-image:radial-gradient(circle,black_30%,#0008_80%,#0000_100%)]":
-              !isVideo,
-          })}
-        >
-          {isVideo ? (
-            <video
-              ref={(r) => {
-                if (r) r.playbackRate = videoSpeed;
-              }}
-              src={mediaSrc}
-              autoPlay
-              loop
-              muted
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <Image
-              src={mediaSrc}
-              alt={title}
-              className="w-full h-full object-cover"
-              fill
-            />
-          )}
-        </div>
+      <div
+        className={cn("relative max-w-125 w-full mx-auto h-full min-h-0", {
+          "mask-[radial-gradient(circle,black_30%,#0008_80%,#0000_100%)] [-webkit-mask-image:radial-gradient(circle,black_30%,#0008_80%,#0000_100%)]":
+            !isVideo,
+        })}
+      >
+        {isVideo ? (
+          <video
+            ref={(r) => {
+              if (r) r.playbackRate = videoSpeed;
+            }}
+            src={mediaSrc}
+            autoPlay
+            playsInline
+            loop
+            muted
+            className="w-full h-full object-contain object-top"
+          />
+        ) : (
+          <Image
+            src={mediaSrc}
+            alt={title}
+            className="w-full h-full object-cover"
+            fill
+          />
+        )}
       </div>
 
       {/* glow */}

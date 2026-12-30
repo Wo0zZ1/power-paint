@@ -43,6 +43,7 @@ export {
   DEFAULT_WORKSPACES_PAGE_SIZE,
   MAX_WORKSPACES_PAGE_SIZE,
   updateWorkspaceSchema,
+  workspaceActivityQuerySchema,
   workspaceMemberSchema,
   workspacesQuerySchema,
 } from "./workspace";
@@ -51,6 +52,8 @@ export type {
   CreateWorkspaceFormData,
   UpdateWorkspaceData,
   Workspace,
+  WorkspaceActivityPage,
+  WorkspaceActivityQuery,
   WorkspaceMemberWithUser,
   WorkspacesPage,
   WorkspacesQuery,
@@ -148,3 +151,7 @@ export {
   notebookVersionDiffText,
 } from "./notebookVersionDiff";
 export { parseResourceLink } from "./resourceLink";
+export { accessRecipients, TRASH_RETENTION_MS } from "./accountNotice";
+export type { AccountNotice } from "./accountNotice";
+export { decodeSearchCursor, encodeSearchCursor } from "./searchCursor";
+export type { SearchCursor, SearchSort } from "./searchCursor";

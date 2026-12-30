@@ -133,6 +133,20 @@ export const handleDocumentRequest = async ({
   try {
     if (
       request.method === "POST" &&
+      action === "recheck" &&
+      extra === undefined
+    ) {
+      if (instance.documents.has(name)) return respond(response, 409);
+      // Окончательное решение принимает checkCopies после проверки у владельца данных.
+      await getPool().query(
+        `UPDATE ${CONFIG.DOCUMENTS_TABLE} SET copy_check_at = NOW() WHERE document_name = $1`,
+        [name],
+      );
+      return respond(response, 204);
+    }
+
+    if (
+      request.method === "POST" &&
       action === "duplicate" &&
       extra === undefined
     ) {

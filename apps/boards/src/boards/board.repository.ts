@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { accountNotices, markNoticeRead, trashCutoff } from '@power-paint/db/client'
 import type { MemberRole, Prisma } from '@power-paint/db'
 
 import { PrismaService } from '../prisma.service'
@@ -86,9 +87,17 @@ export class BoardRepository {
 		})
 	}
 
+	notifications(actor: string) {
+		return accountNotices(this.prisma.client, 'boards', actor)
+	}
+
+	readNotice(actor: string, id: string) {
+		return markNoticeRead(this.prisma.client, 'boards', actor, id)
+	}
+
 	trashed(ownerId: string) {
 		return this.prisma.client.board.findMany({
-			where: { ownerId, trash: { isNot: null } },
+			where: { ownerId, trash: { deletedAt: { gt: trashCutoff() } } },
 			select: { id: true, name: true, trash: { select: { deletedAt: true } } },
 			orderBy: [{ trash: { deletedAt: 'desc' } }, { id: 'asc' }],
 		})
@@ -96,7 +105,7 @@ export class BoardRepository {
 
 	restore(id: string, ownerId: string) {
 		return this.prisma.client.board.update({
-			where: { id, ownerId, trash: { isNot: null } },
+			where: { id, ownerId, trash: { deletedAt: { gt: trashCutoff() } } },
 			data: { trash: { delete: true } },
 			select: { id: true },
 		})

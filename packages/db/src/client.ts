@@ -3,6 +3,14 @@ import { Pool } from "pg";
 
 import { PrismaClient } from "./generated";
 
+export {
+  startTrashWorker,
+  trashCutoff,
+  purgeExpired,
+  claimDocuments,
+} from "./trash";
+export { accountNotices, markNoticeRead } from "./notices";
+
 export const createPrismaClient = (
   connectionString = process.env.DATABASE_URL,
 ) =>

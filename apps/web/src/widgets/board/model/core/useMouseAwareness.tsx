@@ -9,16 +9,18 @@ import { useBoardStore } from "./useBoardStore";
 export const useMouseAwareness = () => {
   const provider = useBoardStore((s) => s.provider);
   const sender = useMemo(
-    () => createCursorSender((point: { x: number; y: number }) => {
-      provider?.setAwarenessField("cursor", point);
-    }),
+    () =>
+      createCursorSender((point: { x: number; y: number }) => {
+        provider?.setAwarenessField("cursor", point);
+      }),
     [provider],
   );
   useEffect(() => sender.cancel, [sender]);
 
   const hideCursor = useCallback(() => {
     sender.cancel();
-    provider?.setAwarenessField("cursor", null);
+    if (provider?.awareness?.getLocalState()?.cursor)
+      provider.setAwarenessField("cursor", null);
   }, [provider, sender]);
 
   const move = useCallback(

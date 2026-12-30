@@ -12,11 +12,13 @@ const tryInvert = (color: string): string => {
   }
 };
 
-const createInvertedLayer = (layer: Layer): Layer => {
+const createPreviewLayer = (layer: Layer, invert: boolean): Layer => {
   const clone = layer.clone({ listening: false });
 
   const shapes = clone.find("Shape") as Array<Konva.Shape>;
   shapes.forEach((shape) => {
+    shape.visible(true);
+    if (!invert) return;
     const currentFill = shape.fill?.();
     const currentStroke = shape.stroke?.();
 
@@ -36,13 +38,13 @@ export const generateSmartPreview = (
   layer: Layer,
   invert: boolean = true,
 ): string | null => {
-  const sourceLayer = invert ? createInvertedLayer(layer) : layer;
+  const sourceLayer = createPreviewLayer(layer, invert);
 
   // 1. Находим все фигуры на доске
   const shapes = sourceLayer.find("Shape");
 
   if (shapes.length === 0) {
-    if (invert) sourceLayer.destroy();
+    sourceLayer.destroy();
     return null;
   }
 
@@ -74,7 +76,7 @@ export const generateSmartPreview = (
     !Number.isFinite(contentWidth) ||
     !Number.isFinite(contentHeight)
   ) {
-    if (invert) sourceLayer.destroy();
+    sourceLayer.destroy();
     return null;
   }
 
@@ -102,11 +104,11 @@ export const generateSmartPreview = (
       mimeType: "image/png",
     });
 
-    if (invert) sourceLayer.destroy();
+    sourceLayer.destroy();
     return dataURL;
   } catch (error) {
     console.error("useBoardPreview: failed to generate preview", error);
-    if (invert) sourceLayer.destroy();
+    sourceLayer.destroy();
     return null;
   }
 };

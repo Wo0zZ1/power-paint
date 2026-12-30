@@ -1,11 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, LayoutDashboard, Pin, PinOff, StarOff } from "lucide-react";
+import {
+  BookOpen,
+  History,
+  Star,
+  LayoutDashboard,
+  Pin,
+  PinOff,
+  StarOff,
+} from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { ROUTES } from "@/shared/config";
-import { Button } from "@/shared/ui";
+import { Button, ContentState, RetryState, LoadingState } from "@/shared/ui";
 
 import {
   libraryRows,
@@ -22,6 +30,7 @@ export function PersonalList({
   list: "favorites" | "history";
 }) {
   const { rows, change } = useFavorites(actor);
+  const errors = useTranslations("errors");
   const t = useTranslations("library"),
     format = useFormatter();
   const history = useQuery({
@@ -40,21 +49,24 @@ export function PersonalList({
   });
   if (source.isError || result.isError)
     return (
-      <Button
-        variant="outline"
-        onClick={() => void (source.isError ? source : result).refetch()}
-      >
-        {t("retry")}
-      </Button>
+      <RetryState
+        layout="panel"
+        title={errors("unknown_error")}
+        label={t("retry")}
+        busy={(source.isError ? source : result).isFetching}
+        onRetry={() => void (source.isError ? source : result).refetch()}
+      />
     );
-  if (result.isPending) return <p role="status">{t("loading")}</p>;
+  if (result.isPending) return <LoadingState label={t("loading")} />;
   const more = count < (source.data?.length ?? 0);
   return (
     <div className="max-h-[65dvh] overflow-y-auto">
       {!result.data.length && !more && (
-        <p className="py-6 text-center text-sm text-muted-foreground">
-          {t(list === "history" ? "noHistory" : "noFavorites")}
-        </p>
+        <ContentState
+          layout="panel"
+          icon={list === "history" ? <History /> : <Star />}
+          title={t(list === "history" ? "noHistory" : "noFavorites")}
+        />
       )}
       {result.data.map((row) => {
         const Icon = row.kind === "board" ? LayoutDashboard : BookOpen;

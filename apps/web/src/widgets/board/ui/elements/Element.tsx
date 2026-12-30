@@ -1,7 +1,6 @@
 "use client";
 
 import type { BaseElementProps, ElementType } from "../../model";
-import { useDragElements } from "../../model";
 
 import { CircleElement } from "./CircleElement";
 import { DrawElement } from "./DrawElement";
@@ -12,14 +11,23 @@ import { TextElement } from "./TextElement";
 interface ElementProps {
   element: ElementType;
   canEdit: boolean;
+  visible: boolean;
+  onPointerDown: BaseElementProps["onPointerDown"];
+  onTouchStart: BaseElementProps["onTouchStart"];
 }
 
-export function Element({ element, canEdit }: ElementProps) {
-  const { startPointerDrag, startTouchDrag } = useDragElements({ canEdit });
-
+export function Element({
+  element,
+  canEdit,
+  visible,
+  onPointerDown,
+  onTouchStart,
+}: ElementProps) {
   const commonProps = {
-    onPointerDown: startPointerDrag,
-    onTouchStart: startTouchDrag,
+    visible,
+    listening: visible,
+    onPointerDown,
+    onTouchStart,
   } satisfies BaseElementProps;
 
   switch (element.type) {

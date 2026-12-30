@@ -20,7 +20,7 @@ export function AccountSettings() {
   if (!profile) return null;
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-5">
       <SettingsSection
         title={t("profile.title")}
         description={t("profile.description")}
@@ -32,11 +32,18 @@ export function AccountSettings() {
         title={t("appearance.title")}
         description={t("appearance.description")}
       >
-        <div className="grid gap-6 sm:grid-cols-[10rem_1fr] sm:items-center">
-          <span className="text-sm font-medium">{t("theme")}</span>
+        <div className="grid gap-x-6 gap-y-2 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-y-4 sm:justify-items-end">
+          <span className="justify-self-start text-sm font-medium">
+            {t("theme")}
+          </span>
           <ThemeSwitcher className="w-min" />
 
-          <Label htmlFor="settings-language">{t("language")}</Label>
+          <Label
+            className="mt-2 justify-self-start sm:mt-0"
+            htmlFor="settings-language"
+          >
+            {t("language")}
+          </Label>
           <LanguageSelect id="settings-language" userId={profile.id} />
         </div>
       </SettingsSection>

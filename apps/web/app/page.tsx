@@ -7,13 +7,8 @@ import { ScrollDownButton } from "@/widgets/landing/scroll-down-button";
 
 export default async function Home() {
   return (
-    <main className="bg-white dark:bg-black">
-      <div className="h-16" />
-
-      <div
-        className="relative flex flex-col items-center justify-center max-w-3xl mx-auto"
-        style={{ minHeight: "calc(100svh - 4.5rem - 4rem)" }}
-      >
+    <main className="bg-background">
+      <div className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-5xl flex-col items-center justify-center px-5 pt-20 pb-5 sm:px-10 sm:pt-24">
         <LandingHero />
         <LandingFeatures />
 

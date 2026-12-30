@@ -6,7 +6,7 @@ import {
   MIN_TEXT_HEIGHT,
   MIN_TEXT_WIDTH,
 } from "@/shared/constants";
-import { useThrottledCallback } from "@/shared/lib/hooks";
+import { useFlushableFrame } from "@/shared/lib/hooks";
 
 import { useBoardStore } from "../core";
 import { screenToCanvas } from "../lib";
@@ -56,7 +56,7 @@ export const useTextDrawing = () => {
       const minX = cx < origin.x ? origin.x - width : origin.x;
       const minY = cy < origin.y ? origin.y - height : origin.y;
 
-      useBoardStore.getState().updateElement(shapeIdRef.current, {
+      useBoardStore.getState().elementSync?.stage(shapeIdRef.current, {
         x: minX,
         y: minY,
         width: Math.max(width, MIN_TEXT_WIDTH),
@@ -71,6 +71,7 @@ export const useTextDrawing = () => {
 
     const { undoManager, setTool, pureSelect, setSelectionType } =
       useBoardStore.getState();
+    useBoardStore.getState().elementSync?.flush();
     const currentId = shapeIdRef.current;
     shapeIdRef.current = null;
 
@@ -99,7 +100,7 @@ export const useTextDrawing = () => {
 
   const stageRectRef = useRef<DOMRect | null>(null);
 
-  const onPointerMove = useThrottledCallback((e: PointerEvent) => {
+  const onPointerMove = useFlushableFrame((e: PointerEvent) => {
     if (!stageRectRef.current) return;
     moveDraw(
       e.clientX - stageRectRef.current.left,
@@ -109,9 +110,10 @@ export const useTextDrawing = () => {
   });
 
   const onPointerUp = useCallback(() => {
+    onPointerMove.flush();
     endDraw();
     stopListeners.current();
-  }, [endDraw]);
+  }, [onPointerMove, endDraw]);
 
   const startPointerTextDraw = useCallback(
     (e: KonvaEventObject<PointerEvent>) => {
@@ -127,16 +129,18 @@ export const useTextDrawing = () => {
 
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
 
       stopListeners.current = () => {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
       };
     },
     [beginDraw, onPointerMove, onPointerUp],
   );
 
-  const onTouchDrawMove = useThrottledCallback((e: TouchEvent) => {
+  const onTouchDrawMove = useFlushableFrame((e: TouchEvent) => {
     if (e.touches.length >= 2) {
       cancelDraw();
       stopListeners.current();
@@ -152,9 +156,10 @@ export const useTextDrawing = () => {
   });
 
   const onTouchDrawEnd = useCallback(() => {
+    onTouchDrawMove.flush();
     endDraw();
     stopListeners.current();
-  }, [endDraw]);
+  }, [onTouchDrawMove, endDraw]);
 
   const startTouchTextDraw = useCallback(
     (e: KonvaEventObject<TouchEvent>) => {
@@ -171,10 +176,12 @@ export const useTextDrawing = () => {
 
       window.addEventListener("touchmove", onTouchDrawMove);
       window.addEventListener("touchend", onTouchDrawEnd);
+      window.addEventListener("touchcancel", onTouchDrawEnd);
 
       stopListeners.current = () => {
         window.removeEventListener("touchmove", onTouchDrawMove);
         window.removeEventListener("touchend", onTouchDrawEnd);
+        window.removeEventListener("touchcancel", onTouchDrawEnd);
       };
     },
     [beginDraw, onTouchDrawMove, onTouchDrawEnd],

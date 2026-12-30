@@ -17,9 +17,7 @@ export function ColorSwatch({
   invertable = false,
   opacity,
 }: ColorSwatchProps) {
-  const { activeColor, isLoading } = useInvertableColor(color, invertable);
-
-  if (isLoading) return null;
+  const { activeColor } = useInvertableColor(color, invertable);
 
   return (
     <div

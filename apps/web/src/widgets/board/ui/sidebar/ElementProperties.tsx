@@ -22,11 +22,13 @@ import { GroupingSection } from "./GroupingSection";
 export function ElementProperties() {
   const selectedElementIds = useBoardStore(useShallow((s) => s.selectedIds));
   const selectionType = useBoardStore((s) => s.selectionType);
-  const elements = useBoardStore(useShallow((s) => s.elements));
-
-  const selectedElements = Array.from(selectedElementIds)
-    .map((id) => elements.get(id))
-    .filter((el): el is ElementType => el !== undefined);
+  const selectedElements = useBoardStore(
+    useShallow((s) =>
+      Array.from(selectedElementIds)
+        .map((id) => s.elements.get(id))
+        .filter((el): el is ElementType => el !== undefined),
+    ),
+  );
 
   const updateElements = useBoardStore((s) => s.updateElements);
 

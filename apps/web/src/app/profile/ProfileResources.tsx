@@ -1,4 +1,7 @@
+import { CircleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+
+import { ContentState } from "@/shared/ui";
 
 import { searchResources } from "@/entities/resource/model/searchResources";
 import { resourceData } from "@/entities/resource/model/types";
@@ -22,15 +25,22 @@ export async function ProfileResources({
   const data = await profileResources(
     viewerId,
     userId,
-    (cursor) => WorkspacesApi.getAll({ cookieString, cursor, type: "team", limit: 100 }),
     (cursor) =>
-      searchResources({ cursor, sort: "updated", limit: 6, profileId: userId }, cookieString),
+      WorkspacesApi.getAll({ cookieString, cursor, type: "team", limit: 100 }),
+    (cursor) =>
+      searchResources(
+        { cursor, sort: "updated", limit: 6, profileId: userId },
+        cookieString,
+      ),
   ).catch(() => null);
   if (!data)
     return (
-      <p role="alert" className="text-sm text-muted-foreground">
-        {t("unavailable")}
-      </p>
+      <ContentState
+        layout="list"
+        icon={<CircleAlert />}
+        title={t("unavailable")}
+        error
+      />
     );
   const { workspaces, recent } = data;
   const names = new Map(
@@ -41,7 +51,7 @@ export async function ProfileResources({
     <>
       {recent.length > 0 && (
         <section>
-          <h2 className="mb-4 text-xl font-semibold">
+          <h2 className="mb-4 text-lg font-semibold leading-tight tracking-tight sm:text-xl">
             {t(own ? "activity" : "shared_activity")}
           </h2>
           <div className={grid}>
@@ -60,7 +70,7 @@ export async function ProfileResources({
       )}
       {workspaces.length > 0 && (
         <section>
-          <h2 className="mb-4 text-xl font-semibold">
+          <h2 className="mb-4 text-lg font-semibold leading-tight tracking-tight sm:text-xl">
             {t(own ? "workspaces" : "shared_workspaces")}
           </h2>
           <div className={grid}>

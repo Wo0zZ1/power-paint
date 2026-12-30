@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { cn } from "@/utils";
 
 import { ROUTES } from "@/shared/config";
-import { getSystemTheme, useTheme } from "@/shared/lib/theme";
+import { useTheme } from "@/shared/lib/theme";
 import { Skeleton } from "@/shared/ui";
 
 interface BoardCardImageProps {
@@ -21,30 +21,14 @@ export function BoardCardImage({
   boardId,
   updatedAt,
 }: BoardCardImageProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isImageLoaded, setIsImageLoaded] = useState(false);
-
-  const previousUrlRef = useRef<string | null>(null);
-
-  const { themePreference } = useTheme();
-
-  useEffect(() => {
-    const targetTheme =
-      themePreference === "system" ? getSystemTheme() : themePreference;
-
-    const cacheBuster = `&v=${new Date(updatedAt).getTime()}`;
-
-    const newUrl =
-      targetTheme === "light"
-        ? `${process.env.NEXT_PUBLIC_BASE_URL}/api/boards/${boardId}/preview?theme=light${cacheBuster}`
-        : `${process.env.NEXT_PUBLIC_BASE_URL}/api/boards/${boardId}/preview?theme=dark${cacheBuster}`;
-
-    if (newUrl === previousUrlRef.current) return;
-
-    setIsImageLoaded(false);
-    setImageUrl(newUrl);
-    previousUrlRef.current = newUrl;
-  }, [themePreference, boardId, updatedAt]);
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null);
+  const { resolvedTheme } = useTheme();
+  const imageUrl = useMemo(
+    () =>
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/boards/${boardId}/preview?theme=${resolvedTheme}&v=${new Date(updatedAt).getTime()}`,
+    [resolvedTheme, boardId, updatedAt],
+  );
+  const isImageLoaded = loadedImageUrl === imageUrl;
 
   return (
     <div className={cn("", className)}>
@@ -53,25 +37,21 @@ export function BoardCardImage({
         href={ROUTES.BOARD(boardId)}
       >
         <Skeleton className="absolute inset-0 rounded-none" />
-
-        {/* Картинка есть всегда: доску без снимка сервер отдаёт заглушкой */}
-        {imageUrl && (
-          <Image
-            fill
-            sizes="100%"
-            loading="lazy"
-            src={imageUrl}
-            alt="Board preview image"
-            unoptimized={true}
-            onLoad={() => setIsImageLoaded(true)}
-            className={cn(
-              "object-cover opacity-0 transition-opacity duration-500",
-              {
-                "opacity-100": isImageLoaded,
-              },
-            )}
-          />
-        )}
+        <Image
+          fill
+          sizes="100%"
+          loading="lazy"
+          src={imageUrl}
+          alt="Board preview image"
+          unoptimized={true}
+          onLoad={() => setLoadedImageUrl(imageUrl)}
+          className={cn(
+            "object-cover opacity-0 transition-opacity duration-500",
+            {
+              "opacity-100": isImageLoaded,
+            },
+          )}
+        />
       </Link>
     </div>
   );

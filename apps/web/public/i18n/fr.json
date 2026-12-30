@@ -253,6 +253,18 @@
     "welcome": "Bienvenue sur votre tableau de bord."
   },
   "workspace": {
+    "activity": {
+      "title": "Activité de l’équipe",
+      "period": "{name} au cours des 30 derniers jours",
+      "empty": "Aucune activité au cours des 30 derniers jours",
+      "denied": "Seuls les membres de l’équipe peuvent consulter l’activité",
+      "unknown": "Compte supprimé",
+      "created": "Création de l’espace de travail",
+      "renamed": "Modification du nom de l’espace",
+      "access_changed": "Modification du niveau d’accès",
+      "owner_changed": "Transfert de propriété",
+      "members_changed": "Modification des membres ou de leurs rôles"
+    },
     "errors": {
       "name_too_short": "Le nom doit contenir au moins 3 caractères",
       "name_too_long": "Le nom doit contenir moins de 25 caractères",
@@ -360,7 +372,8 @@
   },
   "materials": {
     "workspaceBlocked": "Cet espace de travail contient des tableaux dans la corbeille. Leurs propriétaires doivent d'abord les restaurer.",
-    "trashNotice": "Le carnet « {name} » sera déplacé vers la corbeille. Son propriétaire peut le restaurer depuis le tableau de bord.",
+    "expires": "Suppression définitive le {date}",
+    "trashNotice": "Le carnet « {name} » sera déplacé vers la corbeille. Son propriétaire pourra le restaurer depuis le tableau de bord pendant 30 jours.",
     "done": {
       "move": "Élément déplacé",
       "invite": "Invitation envoyée",
@@ -390,6 +403,14 @@
     "noPeople": "Aucun utilisateur trouvé"
   },
   "inbox": {
+    "welcome": "Bienvenue sur Power Paint !",
+    "board_access": "Accès au tableau modifié",
+    "workspace_access": "Accès à l’espace de travail modifié",
+    "notebook_access": "Accès au carnet modifié",
+    "board_trash": "Tableau dans la corbeille",
+    "notebook_trash": "Carnet dans la corbeille",
+    "board_deleted": "Tableau définitivement supprimé",
+    "notebook_deleted": "Carnet définitivement supprimé",
     "label": "Notifications, non lues {count}",
     "title": "Notifications",
     "unread": "Non lues",
@@ -597,7 +618,7 @@
       "title": "Supprimer le tableau",
       "description": "Voulez-vous vraiment supprimer ce tableau ?",
       "warning": "Attention",
-      "warningDescription": "Le tableau sera déplacé vers la corbeille. Son propriétaire peut le restaurer depuis le tableau de bord.",
+      "warningDescription": "Le tableau sera déplacé vers la corbeille. Son propriétaire pourra le restaurer depuis le tableau de bord pendant 30 jours.",
       "inputLabel": "Pour confirmer, saisissez « {boardName} » dans le champ ci-dessous :",
       "inputPlaceholder": "Saisissez le nom du tableau"
     }

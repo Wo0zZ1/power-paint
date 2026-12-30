@@ -8,7 +8,7 @@ export function boardCopy(state: Uint8Array | null) {
   const target = new Y.Doc();
   try {
     if (state) Y.applyUpdate(source, state);
-    for (const key of ["elements", "globals"]) {
+    for (const key of ["elements", "elementPoints", "globals"]) {
       const values = target.getMap(key);
       source
         .getMap(key)
