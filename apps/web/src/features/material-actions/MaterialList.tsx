@@ -1,12 +1,11 @@
 "use client";
 import { TRASH_RETENTION_MS } from "@power-paint/contracts";
-import { useQuery } from "@tanstack/react-query";
 import { Mail, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Button, ContentState, RetryState, LoadingState } from "@/shared/ui";
 
-import { list } from "./api";
+import { useMaterials } from "./model/queries";
 import { useMaterialAction } from "./useMaterialAction";
 
 export function MaterialList({
@@ -20,11 +19,7 @@ export function MaterialList({
   const format = useFormatter();
   const t = useTranslations("materials"),
     labels = useTranslations("resources");
-  const rows = useQuery({
-    queryKey: ["materials", actor, panel],
-    gcTime: 0,
-    queryFn: ({ signal }) => list(panel, signal),
-  });
+  const rows = useMaterials(actor, panel);
   const change = useMaterialAction();
   if (rows.isPending) return <LoadingState label={t("loading")} />;
   if (rows.isError)

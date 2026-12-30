@@ -1,5 +1,4 @@
 "use client";
-import { useInfiniteQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   ChevronRight,
@@ -29,7 +28,8 @@ import {
 
 import { useGetWorkspacesQuery } from "@/entities/workspace";
 
-import { sectionOptions, type Section } from "../model/sections";
+import type { Section } from "../model/sections";
+import { useResourceSection } from "../model/useResourceSection";
 
 import { ResourceCard } from "./ResourceCard";
 
@@ -49,9 +49,7 @@ export function ResourceSection({
   full?: boolean;
 }) {
   const t = useTranslations();
-  const query = useInfiniteQuery(
-    sectionOptions(section, filters, full ? 24 : 9),
-  );
+  const query = useResourceSection(section, filters, full ? 24 : 9);
   const areas = useGetWorkspacesQuery({ limit: 100 });
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   const filtered = !!(filters.q || filters.access || filters.workspaceId);

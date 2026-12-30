@@ -1,8 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { BOARDS_QUERY_KEY } from "@/shared/constants";
-
 import { BoardsApi } from "./api";
+import { boardsKeys } from "./queryKeys";
 
 export const getBoardsQueryOption = ({
   userId,
@@ -16,7 +15,7 @@ export const getBoardsQueryOption = ({
   cookieString: string;
 }) => {
   return queryOptions({
-    queryKey: [BOARDS_QUERY_KEY, `workspace-${workspaceId}`, { userId, limit }],
+    queryKey: boardsKeys.list({ workspaceId, userId, limit }),
     queryFn: () =>
       BoardsApi.getAll({ userId, workspaceId, limit, cookieString }),
   });
@@ -32,7 +31,7 @@ export const getBoardQueryOption = ({
   forwardedFor: string | null;
 }) => {
   return queryOptions({
-    queryKey: [BOARDS_QUERY_KEY, `board-${boardId}`],
+    queryKey: boardsKeys.detail(boardId),
     queryFn: () => BoardsApi.getOne({ boardId, cookieString, forwardedFor }),
   });
 };

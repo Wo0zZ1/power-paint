@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { NOTEBOOK_PAGES_QUERY_KEY } from "@/shared/constants";
+import { notebookPagesKeys } from "@/entities/notebook-page/model/queryKeys";
 
 import { usePageDrop } from "./usePageDrop";
 
@@ -176,7 +176,7 @@ describe("usePageDrop", () => {
     mockReorder.mockRejectedValue(new Error("REVISION_CONFLICT"));
     const client = new QueryClient();
     client.setQueryData(
-      [NOTEBOOK_PAGES_QUERY_KEY, { notebookId: "nb-1" }],
+      notebookPagesKeys.list({ notebookId: "nb-1", actorId: "user-1" }),
       pages,
     );
     const invalidateSpy = jest.spyOn(client, "invalidateQueries");
@@ -194,7 +194,7 @@ describe("usePageDrop", () => {
     expect(result.current.error).toBe(true);
     expect(result.current.busy).toBe(false);
     expect(invalidateSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ queryKey: [NOTEBOOK_PAGES_QUERY_KEY] }),
+      expect.objectContaining({ queryKey: notebookPagesKeys.all }),
     );
     errorSpy.mockRestore();
   });

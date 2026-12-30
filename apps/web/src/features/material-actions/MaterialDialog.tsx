@@ -1,5 +1,4 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -18,26 +17,9 @@ import {
   SelectValue,
 } from "@/shared/ui";
 
-import { UsersApi } from "@/entities/user/model/api";
-import { WorkspacesApi } from "@/entities/workspace/model/api";
-
 import type { Material } from "./api";
+import { useMaterialChoices } from "./model/queries";
 import { useMaterialAction } from "./useMaterialAction";
-
-async function destinations() {
-  const areas = [];
-  let cursor: string | undefined;
-  do {
-    const page = await WorkspacesApi.getAll({
-      manageable: true,
-      limit: 100,
-      cursor,
-    });
-    areas.push(...page.items.map((row) => row.workspace));
-    cursor = page.nextCursor ?? undefined;
-  } while (cursor);
-  return areas;
-}
 
 export function MaterialDialog({
   target,
@@ -55,18 +37,7 @@ export function MaterialDialog({
   const [value, setValue] = useState("");
   const [query, setQuery] = useState("");
   const term = useDebounce(query.trim(), 500);
-  const areas = useQuery({
-    queryKey: ["materials", actor, "destinations"],
-    queryFn: destinations,
-    enabled: mode === "move",
-    gcTime: 0,
-  });
-  const users = useQuery({
-    queryKey: ["materials", actor, "people", term],
-    queryFn: () => UsersApi.getAll({ query: term }),
-    enabled: mode === "invite" && Boolean(term),
-    gcTime: 0,
-  });
+  const { areas, users } = useMaterialChoices(actor, mode, term);
   const active = mode === "invite" ? users : areas;
   const choices =
     mode === "invite"

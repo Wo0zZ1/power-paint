@@ -26,7 +26,7 @@ import {
   createOfflineNotebookPage,
   syncNotebookPageOperations,
 } from "@/entities/notebook-page/model/offline/offlinePages";
-import { getNotebookPagesQueryKey } from "@/entities/notebook-page/model/queries";
+import { notebookPagesKeys } from "@/entities/notebook-page/model/queryKeys";
 
 export function useNotebookPages(
   notebookId: string,
@@ -153,7 +153,7 @@ export function useNotebookPages(
           setSyncError(result.remaining > 0);
           if (result.synced > 0) {
             await queryClient.cancelQueries({
-              queryKey: getNotebookPagesQueryKey(scope),
+              queryKey: notebookPagesKeys.list(scope),
               exact: true,
             });
             if (!active) return;

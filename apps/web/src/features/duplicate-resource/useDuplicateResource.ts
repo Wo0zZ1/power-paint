@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
+import { dashboardKeys } from "@/shared/api/queryKeys";
 import { ROUTES } from "@/shared/config";
-import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
 
 import {
   resourceData,
@@ -48,7 +48,7 @@ export function useDuplicateResource() {
         : ROUTES.NOTEBOOK(result.notebook.id);
     },
     onSuccess: (href) => {
-      void client.invalidateQueries({ queryKey: [DASHBOARD_QUERY_KEY] });
+      void client.invalidateQueries({ queryKey: dashboardKeys.all });
       router.push(href);
     },
     onError: () => toast.error(t("copyFailed")),

@@ -58,10 +58,8 @@ import {
   createOfflineNotebookPage,
   syncNotebookPageOperations,
 } from "@/entities/notebook-page/model/offline/offlinePages";
-import {
-  getNotebookPagesQueryKey,
-  useNotebookPagesQuery,
-} from "@/entities/notebook-page/model/queries";
+import { useNotebookPagesQuery } from "@/entities/notebook-page/model/queries";
+import { notebookPagesKeys } from "@/entities/notebook-page/model/queryKeys";
 
 import { useNotebookPages } from "./useNotebookPages";
 
@@ -503,7 +501,7 @@ describe("useNotebookPages", () => {
     (useNotebookPagesQuery as jest.Mock).mockImplementation(
       (notebookId: string, actorId: string | null) =>
         useQuery({
-          queryKey: getNotebookPagesQueryKey({ notebookId, actorId }),
+          queryKey: notebookPagesKeys.list({ notebookId, actorId }),
           queryFn: () => NotebookPagesApi.getAll({ notebookId }),
         }),
     );

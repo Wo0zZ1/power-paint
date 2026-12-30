@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { History, Mail, Settings, Star, Trash2, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -18,15 +17,13 @@ import {
   CommandList,
 } from "@/shared/ui/command";
 
-import {
-  fetchResourcePage,
-  resourcePageParams,
-} from "@/entities/resource/model/resourcePage";
 import { resourceData } from "@/entities/resource/model/types";
 import {
   useGetManageableWorkspacesQuery,
   type Workspace,
 } from "@/entities/workspace";
+
+import { usePaletteResources } from "../model/paletteQueries";
 
 export type LibraryPanel =
   "trash" | "invitations" | "favorites" | "history" | "commands";
@@ -62,16 +59,7 @@ export function LibraryPalette({
   )?.workspace;
   const [input, setInput] = useState("");
   const query = useDebounce(input.trim(), 500);
-  const results = useQuery({
-    queryKey: ["palette", actor, query],
-    enabled: Boolean(query),
-    gcTime: 0,
-    queryFn: ({ signal }) =>
-      fetchResourcePage({
-        params: resourcePageParams({ q: query }, 6),
-        signal,
-      }),
-  });
+  const results = usePaletteResources(actor, query);
 
   function go(path: string) {
     onOpenPanel();

@@ -1,19 +1,20 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { NOTEBOOKS_QUERY_KEY, WORKSPACES_QUERY_KEY } from "@/shared/constants";
-import { DASHBOARD_QUERY_KEY } from "@/shared/constants/queryKeys";
+import { dashboardKeys, workspacesKeys } from "@/shared/api/queryKeys";
 
 import { NotebooksApi } from "./api";
+import { notebooksKeys } from "./queryKeys";
 
 export const useCreateNotebookMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: NotebooksApi.createOne,
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]}),
-      queryClient.invalidateQueries({ queryKey: [NOTEBOOKS_QUERY_KEY] }),
-    ]),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
+        queryClient.invalidateQueries({ queryKey: notebooksKeys.all }),
+      ]),
     onError: (error) => console.error("Error creating notebook:", error),
   });
 };
@@ -24,9 +25,9 @@ export const useUpdateNotebookMutation = () => {
   return useMutation({
     mutationFn: NotebooksApi.updateOne,
     onSuccess: () => {
-      void queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]});
-      queryClient.invalidateQueries({ queryKey: [NOTEBOOKS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [WORKSPACES_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+      queryClient.invalidateQueries({ queryKey: notebooksKeys.all });
+      queryClient.invalidateQueries({ queryKey: workspacesKeys.all });
     },
     onError: (error) => console.error("Error updating notebook:", error),
   });
@@ -38,9 +39,9 @@ export const useDeleteNotebookMutation = () => {
   return useMutation({
     mutationFn: NotebooksApi.removeOne,
     onSuccess: () => {
-      void queryClient.invalidateQueries({queryKey:[DASHBOARD_QUERY_KEY]});
-      queryClient.invalidateQueries({ queryKey: [NOTEBOOKS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [WORKSPACES_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+      queryClient.invalidateQueries({ queryKey: notebooksKeys.all });
+      queryClient.invalidateQueries({ queryKey: workspacesKeys.all });
     },
     onError: (error) => console.error("Error deleting notebook:", error),
   });

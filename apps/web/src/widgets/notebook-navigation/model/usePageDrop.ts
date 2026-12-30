@@ -2,7 +2,6 @@ import type { NotebookPage } from "@power-paint/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 
-import { NOTEBOOK_PAGES_QUERY_KEY } from "@/shared/constants";
 import { useOnlineStatus } from "@/shared/lib/hooks";
 
 import {
@@ -13,6 +12,7 @@ import {
   renameOfflineNotebookPage,
   reorderOfflineNotebookPages,
 } from "@/entities/notebook-page/model/offline/offlineActions";
+import { notebookPagesKeys } from "@/entities/notebook-page/model/queryKeys";
 
 import { planPageDrop, type PageDropTarget } from "./pageDrop";
 
@@ -89,7 +89,7 @@ export function usePageDrop({
     } catch (dropError) {
       console.error("Notebook page drop failed:", dropError);
       void queryClient.invalidateQueries({
-        queryKey: [NOTEBOOK_PAGES_QUERY_KEY],
+        queryKey: notebookPagesKeys.all,
       });
       setError(true);
       return false;

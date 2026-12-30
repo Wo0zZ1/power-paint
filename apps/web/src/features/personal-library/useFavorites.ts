@@ -1,24 +1,20 @@
 "use client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
-  libraryRows,
   updateLibrary,
   type LibraryAction,
   type LibraryRef,
 } from "@/entities/resource/model/library";
+import { useLibraryRows } from "@/entities/resource/model/queries";
+import { libraryKeys } from "@/entities/resource/model/queryKeys";
 
 export function useFavorites(actor: string) {
   const client = useQueryClient();
   const t = useTranslations("library");
-  const key = ["library", actor, "favorites"];
-  const rows = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => libraryRows("favorites", signal),
-    staleTime: 30000,
-  });
+  const rows = useLibraryRows(actor, "favorites");
   const change = useMutation({
     mutationFn: ({
       target,
@@ -27,7 +23,10 @@ export function useFavorites(actor: string) {
       target: LibraryRef;
       action: LibraryAction;
     }) => updateLibrary(target, action),
-    onSuccess: () => client.invalidateQueries({ queryKey: key }),
+    onSuccess: () =>
+      client.invalidateQueries({
+        queryKey: libraryKeys.list(actor, "favorites"),
+      }),
     onError: () => toast.error(t("error")),
   });
   return { rows, change };

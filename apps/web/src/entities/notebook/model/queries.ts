@@ -1,18 +1,23 @@
 import type { NotebooksQuery } from "@power-paint/contracts";
 import { useQuery } from "@tanstack/react-query";
 
-import { NOTEBOOKS_QUERY_KEY } from "@/shared/constants";
-
 import { NotebooksApi } from "./api";
+import { notebooksKeys } from "./queryKeys";
 
 export const useGetNotebooksQuery = (query: NotebooksQuery = {}) =>
   useQuery({
-    queryKey: [NOTEBOOKS_QUERY_KEY, query],
+    queryKey: notebooksKeys.list(query),
     queryFn: () => NotebooksApi.getAll(query),
   });
 
-export const useGetNotebookQuery = ({ notebookId, actorId = null }: { notebookId: string; actorId?: string | null }) =>
+export const useGetNotebookQuery = ({
+  notebookId,
+  actorId = null,
+}: {
+  notebookId: string;
+  actorId?: string | null;
+}) =>
   useQuery({
-    queryKey: [NOTEBOOKS_QUERY_KEY, notebookId, actorId],
+    queryKey: notebooksKeys.detail(notebookId, actorId),
     queryFn: () => NotebooksApi.getOne({ notebookId }),
   });
