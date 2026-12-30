@@ -24,13 +24,19 @@ import { AccessLevel } from '@power-paint/db'
 import type { Prisma } from '@power-paint/db'
 
 import { AccessService } from '../access/access.service'
+import { CollabClient } from '../clients/collab.client'
 import { CONFIG } from '../config'
 import { EventsService } from '../events/events.service'
 import { MembersService } from '../members.service'
 import { PrismaService } from '../prisma.service'
 
 import { BoardRepository } from './board.repository'
-import type { CreateBoardDto, UpdateBoardDto } from './board.dto'
+import type {
+	CommentNotificationDto,
+	CreateBoardDto,
+	UpdateBoardDto,
+} from './board.dto'
+import { resolveBoardCommentRecipients } from './commentRecipients'
 
 const searchOrderBy = {
 	updated: [{ updatedAt: 'desc' }, { id: 'desc' }],
@@ -76,6 +82,7 @@ export class BoardsService {
 		private readonly members: MembersService,
 		private readonly prisma: PrismaService,
 		private readonly events: EventsService,
+		private readonly collab: CollabClient,
 	) {}
 
 	async getAll(query: BoardsQuery, userId?: string) {
@@ -252,12 +259,98 @@ export class BoardsService {
 		return { board: { ...updated, members }, accessRole }
 	}
 
-	notifications(actor: string) {
-		return this.boards.notifications(actor)
+	async notifications(actor: string, ids?: string[]) {
+		const [accounts, comments] = await Promise.all([
+			this.boards.notifications(actor, ids),
+			this.boards.commentNotifications(actor, ids),
+		])
+		const roles = new Map<string, Promise<AccessRole>>()
+		const visible = []
+		for (const row of comments) {
+			if (!roles.has(row.boardId))
+				roles.set(row.boardId, this.access.toBoard(row.board, actor))
+			if ((await roles.get(row.boardId)) === 'NONE') continue
+			visible.push({
+				id: row.id,
+				kind: row.kind,
+				createdAt: row.createdAt,
+				readAt: row.readAt,
+				boardId: row.boardId,
+				threadId: row.threadId,
+				board: { name: row.board.name },
+			})
+		}
+		return [...accounts, ...visible]
+			.sort(
+				(a, b) =>
+					b.createdAt.getTime() - a.createdAt.getTime() ||
+					b.id.localeCompare(a.id),
+			)
+			.slice(0, 50)
 	}
 
-	readNotice(actor: string, id: string) {
-		return this.boards.readNotice(actor, id)
+	async notifyComment(
+		boardId: string,
+		{ threadId, messageId }: CommentNotificationDto,
+		actor: string,
+	) {
+		if (!actor) throw new ForbiddenException()
+		const { board, accessRole } = await this.getOne(boardId, actor)
+		if (AccessRole[accessRole] < AccessRole.EDITOR)
+			throw new ForbiddenException()
+
+		const context = await this.collab.getCommentContext(
+			boardId,
+			{ threadId, messageId },
+			actor,
+		)
+		const workspace = await this.prisma.client.workspace.findUnique({
+			where: { id: board.workspaceId },
+			select: { ownerId: true, members: { select: { userId: true } } },
+		})
+		const allowed = new Set<string>([board.ownerId])
+		for (const member of board.members) allowed.add(member.userId)
+		if (workspace) {
+			allowed.add(workspace.ownerId)
+			for (const member of workspace.members) allowed.add(member.userId)
+		}
+		const [profiles] = await this.members.enrich([
+			[...allowed].map((userId) => ({ userId })),
+		])
+		const names = new Map(
+			profiles.map((profile) => [profile.userId, profile.user.name]),
+		)
+		const recipients = resolveBoardCommentRecipients({
+			text: context.text,
+			participantIds: context.participantIds,
+			actor,
+			names,
+			allowed,
+		})
+		if (!recipients.size) return
+
+		const settings = await this.prisma.client.notificationSettings.findMany({
+			where: { userId: { in: [...recipients.keys()] } },
+		})
+		for (const { userId, mentions, replies } of settings) {
+			const enabled =
+				recipients.get(userId) === 'mention' ? mentions : replies
+			if (!enabled) recipients.delete(userId)
+		}
+		if (!recipients.size) return
+		await this.boards.createCommentNotifications(
+			boardId,
+			threadId,
+			messageId,
+			recipients,
+		)
+	}
+
+	async readNotice(actor: string, id: string) {
+		await Promise.all([
+			this.boards.readNotice(actor, id),
+			this.boards.readCommentNotification(actor, id),
+		])
 	}
 
 	trashed(actor: string) {

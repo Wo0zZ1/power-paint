@@ -7,6 +7,7 @@ export async function accountNotices(
   client: PrismaClient,
   service: Service,
   recipientId: string,
+  ids?: string[],
 ) {
   const identity = {
     id: true,
@@ -34,7 +35,7 @@ export async function accountNotices(
     },
   } as const;
   const query = {
-    where: { recipientId },
+    where: { recipientId, ...(ids && { id: { in: ids } }) },
     orderBy: [{ createdAt: "desc" as const }, { id: "desc" as const }],
     take: 50,
   };

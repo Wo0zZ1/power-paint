@@ -1,4 +1,4 @@
-import type { AccountNotice } from "@power-paint/contracts";
+import type { AccountNotice, BoardCommentNotice } from "@power-paint/contracts";
 
 import { ROUTES } from "@/shared/config";
 
@@ -12,7 +12,18 @@ type CommentNotice = {
   page: { title: string; notebookId: string };
 };
 
-export type Notice = (CommentNotice | AccountNotice) & { readUrl: string };
+type StandaloneNotice = Omit<AccountNotice, "kind"> & {
+  kind:
+    | "invitation"
+    | "board_reminder"
+    | "notebook_reminder"
+    | "password_changed"
+    | "new_device"
+    | "revoked";
+};
+export type Notice = (
+  CommentNotice | AccountNotice | StandaloneNotice | BoardCommentNotice
+) & { readUrl: string };
 
 export function noticeHref(item: Notice) {
   if ("page" in item)
@@ -21,7 +32,14 @@ export function noticeHref(item: Notice) {
       "#comment-" +
       item.threadId
     );
+  if ("board" in item)
+    return ROUTES.BOARD(item.boardId) + "#comment-" + item.threadId;
   if (item.kind === "welcome") return ROUTES.DASHBOARD.ROOT;
+  if (item.kind === "invitation")
+    return ROUTES.DASHBOARD.ROOT + "?panel=invitations";
+  if (item.kind === "password_changed" || item.kind === "new_device")
+    return ROUTES.SETTINGS;
+  if (item.expiresAt) return ROUTES.DASHBOARD.ROOT + "?panel=trash";
   if (!item.target) return;
   if (item.kind === "workspace_access")
     return ROUTES.DASHBOARD.WORKSPACE(item.target.id);
@@ -29,14 +47,24 @@ export function noticeHref(item: Notice) {
   if (item.kind === "notebook_access") return ROUTES.NOTEBOOK(item.target.id);
 }
 
-export async function loadInbox(signal: AbortSignal, send = fetch) {
+export async function loadInbox(
+  signal: AbortSignal,
+  send = fetch,
+  selection?: Map<string, string[]>,
+) {
   const sources = ["notebook-pages", "boards", "notebooks"];
   const results = await Promise.allSettled(
     sources.map(async (source) => {
       const path = "/api/" + source + "/notifications";
-      const response = await send(path, { cache: "no-store", signal });
+      const ids = selection?.get(source);
+      if (selection && !ids?.length) return [];
+      const response = await send(
+        ids ? path + "?ids=" + ids.map(encodeURIComponent).join(",") : path,
+        { cache: "no-store", signal },
+      );
       if (!response.ok) throw new Error("Cannot load notifications");
-      const rows: (CommentNotice | AccountNotice)[] = await response.json();
+      const rows: (CommentNotice | AccountNotice | BoardCommentNotice)[] =
+        await response.json();
       return rows.map((row) => ({
         ...row,
         readUrl: path + "/" + encodeURIComponent(row.id) + "/read",

@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+export const notificationLookupSchema = z.object({
+  ids: z
+    .string()
+    .max(1849)
+    .transform((value) => value.split(","))
+    .pipe(z.array(z.guid()).max(50))
+    .optional(),
+});
+
 export const notificationKinds = [
   "invitation",
   "access",
@@ -14,6 +23,17 @@ export const notificationKinds = [
   "new_device",
 ] as const;
 export type NotificationKind = (typeof notificationKinds)[number];
+export type BoardCommentNotice = {
+  id: string;
+  kind: "mention" | "reply";
+  createdAt: string;
+  readAt: string | null;
+  boardId: string;
+  threadId: string;
+  board: { name: string };
+  target?: null;
+  trashName?: null;
+};
 
 export const notificationChannels = [
   "invitations",

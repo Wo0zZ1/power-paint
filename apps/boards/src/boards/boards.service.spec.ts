@@ -18,6 +18,7 @@ const makeService = (board: { name: string } | null) => {
     {} as never,
     {} as never,
     {} as never,
+    {} as never,
   );
 };
 
@@ -28,6 +29,7 @@ describe("BoardsService", () => {
       { findMany } as never,
       { visibleBoards: jest.fn().mockReturnValue({}) } as never,
       { enrich: jest.fn(async () => []) } as never,
+      {} as never,
       {} as never,
       {} as never,
     );
@@ -66,6 +68,7 @@ describe("BoardsService", () => {
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
 
     await expect(service.getMeta("b1", "former-member")).rejects.toBeInstanceOf(
@@ -87,6 +90,7 @@ describe("BoardsService", () => {
       { enrich } as never,
       {} as never,
       { boardAccessChanged } as never,
+      {} as never,
     );
 
     await service.remove("b1", "owner").catch(() => undefined);
@@ -112,6 +116,7 @@ describe("BoardsService", () => {
       } as never,
       {} as never,
       events as never,
+      {} as never,
     );
 
     await service.update("b1", { ownerId: "u2" }, "u1");
@@ -130,6 +135,7 @@ describe("BoardsService", () => {
       } as never),
       {} as never,
       { boardAccessChanged: jest.fn() } as never,
+      {} as never,
     );
 
     await expect(
@@ -157,6 +163,7 @@ describe("BoardsService", () => {
     const service = new BoardsService(
       { findById: jest.fn().mockResolvedValue(board), update } as never,
       { toBoard: jest.fn().mockResolvedValue("ADMIN") } as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,

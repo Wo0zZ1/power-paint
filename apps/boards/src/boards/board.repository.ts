@@ -87,12 +87,67 @@ export class BoardRepository {
 		})
 	}
 
-	notifications(actor: string) {
-		return accountNotices(this.prisma.client, 'boards', actor)
+	notifications(actor: string, ids?: string[]) {
+		return accountNotices(this.prisma.client, 'boards', actor, ids)
 	}
 
 	readNotice(actor: string, id: string) {
 		return markNoticeRead(this.prisma.client, 'boards', actor, id)
+	}
+
+	commentNotifications(actor: string, ids?: string[]) {
+		return this.prisma.client.boardCommentNotification.findMany({
+			where: {
+				recipientId: actor,
+				board: { trash: null },
+				...(ids && { id: { in: ids } }),
+			},
+			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+			take: 50,
+			select: {
+				id: true,
+				kind: true,
+				boardId: true,
+				threadId: true,
+				createdAt: true,
+				readAt: true,
+				board: {
+					select: {
+						id: true,
+						name: true,
+						ownerId: true,
+						workspaceId: true,
+						accessLevel: true,
+					},
+				},
+			},
+		})
+	}
+
+	createCommentNotifications(
+		boardId: string,
+		threadId: string,
+		messageId: string,
+		recipients: Map<string, 'mention' | 'reply'>,
+	) {
+		if (!recipients.size) return
+		return this.prisma.client.boardCommentNotification.createMany({
+			skipDuplicates: true,
+			data: Array.from(recipients, ([recipientId, kind]) => ({
+				boardId,
+				threadId,
+				messageId,
+				recipientId,
+				kind,
+			})),
+		})
+	}
+
+	readCommentNotification(actor: string, id: string) {
+		return this.prisma.client.boardCommentNotification.updateMany({
+			where: { id, recipientId: actor, readAt: null },
+			data: { readAt: new Date() },
+		})
 	}
 
 	trashed(ownerId: string) {

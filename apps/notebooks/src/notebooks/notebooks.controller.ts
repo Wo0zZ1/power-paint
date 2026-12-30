@@ -11,6 +11,8 @@ import {
 	Query,
 } from '@nestjs/common'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
+import { notificationLookupSchema } from '@power-paint/contracts'
+import { createZodDto } from 'nestjs-zod'
 import type { NotebooksSearchResponse } from '@power-paint/contracts'
 
 import { CurrentUserId, OptionalUserId } from '../currentUserId.decorator'
@@ -22,6 +24,8 @@ import {
 	UpdateNotebookDto,
 } from './notebook.dto'
 import { NotebooksService } from './notebooks.service'
+
+class NotificationLookupDto extends createZodDto(notificationLookupSchema) {}
 
 @ApiTags('notebooks')
 @Controller('api/notebooks')
@@ -36,8 +40,11 @@ export class NotebooksController {
 
 	@Get('notifications')
 	@Header('Cache-Control', 'private, no-store')
-	notifications(@CurrentUserId() actor: string) {
-		return this.notebooks.notifications(actor)
+	notifications(
+		@CurrentUserId() actor: string,
+		@Query() lookup: NotificationLookupDto,
+	) {
+		return this.notebooks.notifications(actor, lookup.ids)
 	}
 
 	@Post('notifications/:id/read')

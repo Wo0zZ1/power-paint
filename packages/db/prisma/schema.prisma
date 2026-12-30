@@ -192,6 +192,7 @@ model WorkspaceActivity {
 
 model Board {
   notices BoardNotice[]
+  commentNotifications BoardCommentNotification[]
   trash BoardTrash?
   invitations BoardInvitation[]
   id           String      @id @default(uuid())
@@ -244,6 +245,24 @@ model BoardNotice {
   @@index([trashId])
   @@index([workspaceId])
   @@map("account_notice")
+  @@schema("boards")
+}
+
+model BoardCommentNotification {
+  id          String    @id @default(uuid())
+  boardId     String    @map("board_id")
+  threadId    String    @map("thread_id")
+  messageId   String    @map("message_id")
+  recipientId String    @map("recipient_id")
+  kind        String
+  createdAt   DateTime  @default(now()) @map("created_at")
+  readAt      DateTime? @map("read_at")
+  board       Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, messageId, recipientId])
+  @@index([recipientId, createdAt, id])
+  @@index([boardId])
+  @@map("comment_notification")
   @@schema("boards")
 }
 

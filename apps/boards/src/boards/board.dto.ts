@@ -11,6 +11,9 @@ export class CreateBoardDto extends createZodDto(createBoardSchema) {}
 export class UpdateBoardDto extends createZodDto(updateBoardSchema) {}
 export class BoardsQueryDto extends createZodDto(boardsQuerySchema) {}
 export class BoardsSearchQueryDto extends createZodDto(boardsSearchQuerySchema) {}
+export class CommentNotificationDto extends createZodDto(
+	z.strictObject({ threadId: z.guid(), messageId: z.guid() }),
+) {}
 
 const base64ImageSchema = z
 	.string()

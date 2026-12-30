@@ -164,9 +164,11 @@ export {
   notificationCategory,
   notificationChannels,
   notificationKinds,
+  notificationLookupSchema,
   notificationPreferencesSchema,
 } from "./notifications";
 export type {
+  BoardCommentNotice,
   NotificationChannel,
   NotificationKind,
   NotificationPreferences,

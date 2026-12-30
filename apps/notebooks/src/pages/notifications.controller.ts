@@ -9,9 +9,10 @@ import {
 	Param,
 	ParseUUIDPipe,
 	Post,
+	Query,
 	Put,
 } from '@nestjs/common'
-import { AccessRole } from '@power-paint/contracts'
+import { AccessRole, notificationLookupSchema } from '@power-paint/contracts'
 import { createZodDto } from 'nestjs-zod'
 import * as Y from 'yjs'
 import { z } from 'zod'
@@ -22,6 +23,8 @@ import { CurrentUserId } from '../currentUserId.decorator'
 import { NotebooksService } from '../notebooks/notebooks.service'
 import { PrismaService } from '../prisma.service'
 import { PagesService } from './pages.service'
+
+class NotificationLookupDto extends createZodDto(notificationLookupSchema) {}
 
 class NotificationSettingsDto extends createZodDto(
 	z.strictObject({ mentions: z.boolean(), replies: z.boolean() }),
@@ -195,9 +198,16 @@ export class NotificationsController {
 
 	@Get('notifications')
 	@Header('Cache-Control', 'private, no-store')
-	async list(@CurrentUserId() recipientId: string) {
+	async list(
+		@CurrentUserId() recipientId: string,
+		@Query() lookup?: NotificationLookupDto,
+	) {
 		const rows = await this.db.client.commentNotification.findMany({
-			where: { recipientId, page: { deletedAt: null } },
+			where: {
+				recipientId,
+				page: { deletedAt: null },
+				...(lookup?.ids && { id: { in: lookup.ids } }),
+			},
 			orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
 			take: 50,
 			select: {

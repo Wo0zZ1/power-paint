@@ -4,6 +4,7 @@ import {
 	Delete,
 	Get,
 	Header,
+	HttpCode,
 	Param,
 	ParseUUIDPipe,
 	Patch,
@@ -11,6 +12,8 @@ import {
 	Query,
 } from '@nestjs/common'
 import { ApiOperation, ApiTags } from '@nestjs/swagger'
+import { notificationLookupSchema } from '@power-paint/contracts'
+import { createZodDto } from 'nestjs-zod'
 import type { BoardsSearchResponse } from '@power-paint/contracts'
 
 import { CurrentUserId, OptionalUserId } from '../currentUserId.decorator'
@@ -18,10 +21,13 @@ import { CurrentUserId, OptionalUserId } from '../currentUserId.decorator'
 import {
 	BoardsQueryDto,
 	BoardsSearchQueryDto,
+	CommentNotificationDto,
 	CreateBoardDto,
 	UpdateBoardDto,
 } from './board.dto'
 import { BoardsService } from './boards.service'
+
+class NotificationLookupDto extends createZodDto(notificationLookupSchema) {}
 
 @ApiTags('boards')
 @Controller('api/boards')
@@ -48,8 +54,21 @@ export class BoardsController {
 
 	@Get('notifications')
 	@Header('Cache-Control', 'private, no-store')
-	notifications(@CurrentUserId() actor: string) {
-		return this.boards.notifications(actor)
+	notifications(
+		@CurrentUserId() actor: string,
+		@Query() lookup: NotificationLookupDto,
+	) {
+		return this.boards.notifications(actor, lookup.ids)
+	}
+
+	@Post(':id/comments/notify')
+	@HttpCode(204)
+	notifyComment(
+		@Param('id', ParseUUIDPipe) boardId: string,
+		@Body() data: CommentNotificationDto,
+		@CurrentUserId() actor: string,
+	) {
+		return this.boards.notifyComment(boardId, data, actor)
 	}
 
 	@Post('notifications/:id/read')

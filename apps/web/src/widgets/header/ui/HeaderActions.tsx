@@ -11,7 +11,7 @@ export async function HeaderActions() {
 
   return (
     <div className="flex items-center gap-3">
-      <Notifications key={user.id} />
+      <Notifications actor={user.id} key={user.id} />
       <AuthenticatedMenu user={user} />
     </div>
   );

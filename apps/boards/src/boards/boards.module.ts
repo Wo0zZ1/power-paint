@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
 
 import { AccessService } from '../access/access.service'
+import { CollabClient } from '../clients/collab.client'
 import { EventsModule } from '../events/events.module'
 import { UsersClient } from '../clients/users.client'
 import { MembersService } from '../members.service'
@@ -20,6 +21,7 @@ import { BoardTrashCleanup } from './trash-cleanup'
 	providers: [
 		PrismaService,
 		AccessService,
+		CollabClient,
 		UsersClient,
 		MembersService,
 		BoardRepository,
