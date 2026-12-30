@@ -15,7 +15,7 @@ import { ROUTES } from "@/shared/config";
 import { Button, ContentState, RetryState, LoadingState } from "@/shared/ui";
 
 import {
-  useLibraryRows,
+  useLibraryHistory,
   useLibraryNames,
 } from "@/entities/resource/model/queries";
 
@@ -32,12 +32,23 @@ export function PersonalList({
   const errors = useTranslations("errors");
   const t = useTranslations("library"),
     format = useFormatter();
-  const history = useLibraryRows(actor, "history", list === "history");
+  const history = useLibraryHistory(actor, list === "history");
   const source = list === "history" ? history : rows;
   const [count, setCount] = useState(10);
-  const entries = source.data?.slice(0, count);
+  const loaded =
+    list === "history"
+      ? history.data?.pages.flatMap((page) => page.items)
+      : rows.data;
+  const entries = loaded?.slice(0, count);
   const result = useLibraryNames(actor, list, entries);
-  if (source.isError || result.isError)
+  const handleMore = async () => {
+    if (list === "history" && count >= (loaded?.length ?? 0)) {
+      const next = await history.fetchNextPage();
+      if (next.isError) return;
+    }
+    setCount((value) => value + 10);
+  };
+  if ((source.isError && !history.isFetchNextPageError) || result.isError)
     return (
       <RetryState
         layout="panel"
@@ -48,7 +59,7 @@ export function PersonalList({
       />
     );
   if (result.isPending) return <LoadingState label={t("loading")} />;
-  const more = count < (source.data?.length ?? 0);
+  const more = count < (loaded?.length ?? 0) || Boolean(history.hasNextPage);
   return (
     <div className="max-h-[65dvh] overflow-y-auto">
       {!result.data.length && !more && (
@@ -113,10 +124,24 @@ export function PersonalList({
           </div>
         );
       })}
-      {more && (
-        <Button variant="ghost" onClick={() => setCount((value) => value + 10)}>
-          {t("more")}
+      {history.isFetchNextPageError ? (
+        <Button
+          variant="ghost"
+          disabled={history.isFetchingNextPage}
+          onClick={() => void handleMore()}
+        >
+          {t("retry")}
         </Button>
+      ) : (
+        more && (
+          <Button
+            variant="ghost"
+            disabled={history.isFetchingNextPage}
+            onClick={() => void handleMore()}
+          >
+            {t("more")}
+          </Button>
+        )
       )}
     </div>
   );

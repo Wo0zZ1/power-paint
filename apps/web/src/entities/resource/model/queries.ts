@@ -1,6 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
-import { libraryRows, loadLibraryPage, type LibraryRow } from "./library";
+import {
+  historyPage,
+  libraryRows,
+  loadLibraryPage,
+  type LibraryRow,
+} from "./library";
 import { libraryKeys } from "./queryKeys";
 
 export function useLibraryRows(
@@ -12,6 +17,16 @@ export function useLibraryRows(
     queryKey: libraryKeys.list(actor, list),
     queryFn: ({ signal }) => libraryRows(list, signal),
     staleTime: list === "favorites" ? 30000 : 0,
+    enabled,
+  });
+}
+
+export function useLibraryHistory(actor: string, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: libraryKeys.list(actor, "history"),
+    queryFn: ({ signal, pageParam }) => historyPage(signal, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
     enabled,
   });
 }
