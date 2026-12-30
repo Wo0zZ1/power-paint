@@ -82,16 +82,14 @@ const messages: Record<Language, Copy> = {
 export function message(job: Delivery, locale: Language, base: string) {
   const t = messages[locale];
   const security = job.kind === "password_changed" || job.kind === "new_device";
-  const path = job.expiresAt
-    ? "/dashboard?panel=trash"
-    : job.kind === "invitation"
-      ? "/dashboard?panel=invitations"
-      : security
-        ? "/settings"
-        : "/dashboard";
+  let path = security ? "/settings" : "/dashboard";
+  if (job.kind === "invitation") path = "/dashboard?panel=invitations";
+  if (job.expiresAt) path = "/dashboard?panel=trash";
   const url = new URL(path, base);
   const title = t[job.kind];
-  const action = job.expiresAt ? t.trash : security ? t.settings : t.open;
+  let action = t.open;
+  if (security) action = t.settings;
+  if (job.expiresAt) action = t.trash;
   const description = job.expiresAt
     ? t.deadline +
       " " +

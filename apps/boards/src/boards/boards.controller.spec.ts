@@ -79,6 +79,7 @@ describe('BoardsController', () => {
 			new MembersService({ getMany: async () => new Map() } as never),
 			prisma,
 			{} as never,
+			{} as never,
 		)
 
 		@Module({

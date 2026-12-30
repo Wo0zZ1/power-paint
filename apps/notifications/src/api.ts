@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
 
+import { mountFeed } from "./feed";
 import { preferences } from "./preferences";
 
 export function createApp(db: Pool) {
@@ -41,6 +42,7 @@ export function createApp(db: Pool) {
       res.json(settings.data);
     },
   );
+  mountFeed(router, db);
   app.use("/api/notifications", router);
   const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error?.type === "entity.parse.failed") {

@@ -366,9 +366,21 @@
     "placeholder": "Trouver un tableau, un carnet ou une commande",
     "results": "Ressources",
     "notifications": "Notifications",
-    "description": "Choisissez les événements qui apparaissent dans votre boîte de réception.",
+    "description": "Choisissez les événements à signaler et le canal de notification.",
     "mentions": "Mentions dans les commentaires",
-    "replies": "Réponses aux discussions"
+    "replies": "Réponses aux discussions",
+    "inApp": "Dans l'application",
+    "email": "Par e-mail",
+    "securityNote": "Les notifications de changement de mot de passe et de connexion depuis un nouvel appareil sont toujours envoyées.",
+    "saveRetry": "Réessayer l'enregistrement",
+    "channels": {
+      "invitations": "Invitations à collaborer",
+      "revocations": "Révocation d'accès",
+      "access": "Modifications des droits d'accès",
+      "mentions": "Mentions dans les commentaires",
+      "replies": "Réponses aux discussions",
+      "trash": "Rappels de suppression"
+    }
   },
   "materials": {
     "workspaceBlocked": "Cet espace de travail contient des tableaux dans la corbeille. Leurs propriétaires doivent d'abord les restaurer.",
@@ -403,6 +415,16 @@
     "noPeople": "Aucun utilisateur trouvé"
   },
   "inbox": {
+    "all": "Toutes les notifications",
+    "caughtUp": "Aucune notification non lue",
+    "filter": "Non lues",
+    "markAll": "Tout marquer comme lu",
+    "invitation": "Vous avez été invité à collaborer",
+    "revoked": "L'accès direct a été révoqué",
+    "board_reminder": "Le tableau sera bientôt supprimé",
+    "notebook_reminder": "Le carnet sera bientôt supprimé",
+    "password_changed": "Mot de passe modifié",
+    "new_device": "Connexion depuis un nouvel appareil",
     "welcome": "Bienvenue sur Power Paint !",
     "board_access": "Accès au tableau modifié",
     "workspace_access": "Accès à l’espace de travail modifié",

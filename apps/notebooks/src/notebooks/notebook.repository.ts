@@ -80,8 +80,8 @@ export class NotebookRepository {
 		})
 	}
 
-	notifications(actor: string) {
-		return accountNotices(this.prisma.client, 'notebooks', actor)
+	notifications(actor: string, ids?: string[]) {
+		return accountNotices(this.prisma.client, 'notebooks', actor, ids)
 	}
 
 	readNotice(actor: string, id: string) {

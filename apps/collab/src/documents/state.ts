@@ -18,6 +18,7 @@ import {
   previewDocumentContent,
   restoreDocumentContent,
 } from "./content";
+import { BoardCommentError, readBoardComment } from "./boardComments";
 import { parseDocumentName } from "./documentName";
 import { boardCopy, insertCopy } from "./duplicate";
 import {
@@ -133,6 +134,41 @@ export const handleDocumentRequest = async ({
   try {
     if (
       request.method === "POST" &&
+      parsed.kind === "board" &&
+      action === "comment" &&
+      extra === undefined
+    ) {
+      const threadId = request.headers["x-thread-id"];
+      const messageId = request.headers["x-message-id"];
+      const actor = request.headers["x-user-id"];
+      if (
+        typeof threadId !== "string" ||
+        typeof messageId !== "string" ||
+        typeof actor !== "string"
+      )
+        return respond(response, 400);
+
+      const activeDocument = instance.documents.get(name);
+      const state = activeDocument
+        ? encodeStateAsUpdate(activeDocument)
+        : await fetchDocumentState({ documentName: name });
+      if (!state) return respond(response, 409);
+      const context = readBoardComment(state, {
+        boardId: parsed.id,
+        threadId,
+        messageId,
+        actor,
+      });
+      response.writeHead(200, {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+      });
+      response.end(JSON.stringify(context));
+      return true;
+    }
+
+    if (
+      request.method === "POST" &&
       action === "recheck" &&
       extra === undefined
     ) {
@@ -223,6 +259,8 @@ export const handleDocumentRequest = async ({
     sendState(response, state);
     return true;
   } catch (error) {
+    if (error instanceof BoardCommentError)
+      return respond(response, error.status);
     if (error instanceof InvalidContentState) return respond(response, 400);
     if (error instanceof ContentStateConflict) return respond(response, 409);
     if (error instanceof StateTooLarge) return respond(response, 413);

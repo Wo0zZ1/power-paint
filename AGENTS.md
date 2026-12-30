@@ -2,6 +2,8 @@
 
 ## Structure and code style
 
+- Avoid nested ternaries. Use guard clauses, named helpers or typed lookups for multi-way decisions. Keep email markup in React Email templates and translations in locale files. Leave transport and scheduling independent of rendering.
+
 - Keep each service responsible for its data. Exchange validated contracts through the owning API or an event. Update `packages/contracts` and its exports together. Follow the owning package's Prisma schema and migration conventions.
 - In `apps/web`, follow Feature-Sliced Design. Compose screens in routes, widgets and features. Keep business logic and server state in the owning slice's model, transport in its API layer, and rendering in UI. Place cross-domain primitives in shared. Avoid peer imports between slices of the same layer and circular barrel imports.
 - Use the workspace's ESLint, TypeScript and Prettier configuration. Group built-in, external, internal and relative imports consistently with nearby files. Use type-only imports for types. Preserve side-effect import order and client directives.

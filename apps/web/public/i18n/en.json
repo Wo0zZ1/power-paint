@@ -366,9 +366,21 @@
     "placeholder": "Find a board, notebook or command",
     "results": "Resources",
     "notifications": "Notifications",
-    "description": "Choose which events appear in your inbox.",
+    "description": "Choose which events to notify you about and where.",
     "mentions": "Comment mentions",
-    "replies": "Thread replies"
+    "replies": "Thread replies",
+    "inApp": "In the app",
+    "email": "By email",
+    "securityNote": "Password change and new device sign-in notifications are always sent.",
+    "saveRetry": "Retry saving",
+    "channels": {
+      "invitations": "Collaboration invitations",
+      "revocations": "Access revocation",
+      "access": "Access permission changes",
+      "mentions": "Comment mentions",
+      "replies": "Thread replies",
+      "trash": "Deletion reminders"
+    }
   },
   "materials": {
     "workspaceBlocked": "This workspace has boards in Trash. Their owners must restore them first.",
@@ -403,6 +415,16 @@
     "noPeople": "No users found"
   },
   "inbox": {
+    "all": "All notifications",
+    "caughtUp": "No unread notifications",
+    "filter": "Unread",
+    "markAll": "Mark all as read",
+    "invitation": "You were invited to collaborate",
+    "revoked": "Direct access revoked",
+    "board_reminder": "Board will be deleted soon",
+    "notebook_reminder": "Notebook will be deleted soon",
+    "password_changed": "Password changed",
+    "new_device": "New device sign-in",
     "welcome": "Welcome to Power Paint!",
     "board_access": "Board access changed",
     "workspace_access": "Workspace access changed",

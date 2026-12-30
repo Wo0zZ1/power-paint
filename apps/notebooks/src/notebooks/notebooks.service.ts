@@ -219,8 +219,8 @@ export class NotebooksService {
 		return { notebook: { ...updated, members }, accessRole }
 	}
 
-	notifications(actor: string) {
-		return this.notebooks.notifications(actor)
+	notifications(actor: string, ids?: string[]) {
+		return this.notebooks.notifications(actor, ids)
 	}
 
 	readNotice(actor: string, id: string) {

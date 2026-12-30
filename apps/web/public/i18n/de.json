@@ -366,9 +366,21 @@
     "placeholder": "Board, Notizbuch oder Befehl finden",
     "results": "Ressourcen",
     "notifications": "Benachrichtigungen",
-    "description": "Wähle, welche Ereignisse in deinem Posteingang erscheinen.",
+    "description": "Wähle, über welche Ereignisse und auf welchem Weg du benachrichtigt wirst.",
     "mentions": "Erwähnungen in Kommentaren",
-    "replies": "Antworten im Thread"
+    "replies": "Antworten im Thread",
+    "inApp": "In der App",
+    "email": "Per E-Mail",
+    "securityNote": "Benachrichtigungen über Passwortänderungen und Anmeldungen mit einem neuen Gerät werden immer gesendet.",
+    "saveRetry": "Speichern wiederholen",
+    "channels": {
+      "invitations": "Einladungen zur Zusammenarbeit",
+      "revocations": "Zugriff entzogen",
+      "access": "Änderungen der Zugriffsrechte",
+      "mentions": "Erwähnungen in Kommentaren",
+      "replies": "Antworten in Diskussionen",
+      "trash": "Erinnerungen an die Löschung"
+    }
   },
   "materials": {
     "workspaceBlocked": "Dieser Arbeitsbereich enthält Boards im Papierkorb. Ihre Eigentümer müssen sie zuerst wiederherstellen.",
@@ -403,6 +415,16 @@
     "noPeople": "Keine Benutzer gefunden"
   },
   "inbox": {
+    "all": "Alle Benachrichtigungen",
+    "caughtUp": "Keine ungelesenen Benachrichtigungen",
+    "filter": "Ungelesen",
+    "markAll": "Alle als gelesen markieren",
+    "invitation": "Du wurdest zur Zusammenarbeit eingeladen",
+    "revoked": "Direkter Zugriff wurde entzogen",
+    "board_reminder": "Das Board wird bald gelöscht",
+    "notebook_reminder": "Das Notizbuch wird bald gelöscht",
+    "password_changed": "Passwort geändert",
+    "new_device": "Anmeldung mit einem neuen Gerät",
     "welcome": "Willkommen bei Power Paint!",
     "board_access": "Zugriff auf das Board geändert",
     "workspace_access": "Zugriff auf den Arbeitsbereich geändert",

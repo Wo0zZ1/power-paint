@@ -7,6 +7,7 @@ test('запрещает копию в недоступную область д�
 		{} as never,
 		{ client: { workspace: { findUnique: async () => ({}) } } } as never,
 		{} as never,
+		{} as never,
 	)
 	jest.spyOn(service, 'getOne').mockResolvedValue({} as never)
 	await expect(

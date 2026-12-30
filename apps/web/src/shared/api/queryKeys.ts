@@ -1,5 +1,12 @@
 import type { WorkspaceType } from "@power-paint/db";
 
+export const inboxKeys = {
+  all: ["inbox"] as const,
+  actor: (actor: string) => [...inboxKeys.all, actor] as const,
+  list: (actor: string, unread: boolean) =>
+    [...inboxKeys.actor(actor), unread] as const,
+};
+
 // Изменения досок и тетрадей обновляют также рабочие области и главную.
 export const workspacesKeys = {
   all: ["workspaces"] as const,

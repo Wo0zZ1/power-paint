@@ -8,7 +8,7 @@ function setup() {
 	}
 	const access = {toWorkspace: async ()=>'VIEWER', toBoard:async ()=>'OWNER'}
 	const service=new BoardsService(repo as never,access as never,{} as never,
-		{client:{workspace:{findUnique:async()=>({})}}} as never,{} as never)
+		{client:{workspace:{findUnique:async()=>({})}}} as never,{} as never,{} as never)
 	return {service,repo}
 }
 
